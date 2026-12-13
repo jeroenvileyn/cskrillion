@@ -1,5 +1,5 @@
-import { tierInfo } from "../../shared/tiers";
-import type { TierKey } from "../../shared/types";
+import { tierInfo } from "@shared/edge-case/tiers";
+import type { TierKey } from "@shared/edge-case/types";
 
 export function TierTag({ tier, big = false }: { tier: TierKey | "miss"; big?: boolean }) {
   return (

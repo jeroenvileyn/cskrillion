@@ -1,4 +1,4 @@
-# Builds the game and publishes it to GitHub Pages on every push to main.
+# Builds the games hub and every game and publishes them to GitHub Pages on every push to main.
 # One-time setup: repo Settings → Pages → Source: "GitHub Actions",
 # and Settings → Secrets and variables → Actions → Variables → VITE_API_URL (the scoreboard Worker URL).
 name: Deploy to GitHub Pages
@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # Optional: with this secret set, the scoreboard Worker is redeployed together with the site,
-      # so both always score against the same prompt list.
+      # so both always score against the same prompts and snippets.
       CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     steps:
       - uses: actions/checkout@v4

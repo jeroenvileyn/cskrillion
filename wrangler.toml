@@ -1,5 +1,5 @@
 # Scoreboard API (Cloudflare Worker + D1). See README → "Deploy the scoreboard".
-name = "edgecase-api"
+name = "games-api"
 main = "worker/index.ts"
 compatibility_date = "2026-12-01"
 # Don't send wrangler usage telemetry.
@@ -13,6 +13,6 @@ WRITES_PER_HOUR = "30"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "edgecase"
-# Replace with the id printed by: npx wrangler d1 create edgecase
+database_name = "games"
+# Replace with the id printed by: npx wrangler d1 create games
 database_id = "00000000-0000-0000-0000-000000000000"

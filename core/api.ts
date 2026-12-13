@@ -1,6 +1,6 @@
 // Client for the scoreboard API (worker/). Without VITE_API_URL the game runs without a scoreboard.
-import type { AllTimeBoard, ApiError, DailyBoard, SubmitScoreRequest, SubmitScoreResponse } from "../../shared/api";
-import type { Mode } from "../../shared/daily";
+import type { AllTimeBoard, ApiError, DailyBoard, SubmitScoreRequest, SubmitScoreResponse } from "../shared/api";
+import type { GameId } from "../shared/games";
 
 const API_URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/+$/, "");
 
@@ -39,10 +39,10 @@ export function changeNickname(clientId: string, nickname: string): Promise<{ ni
   return request("/api/nickname", { method: "POST", body: JSON.stringify({ clientId, nickname }) });
 }
 
-export function fetchDailyBoard(mode: Mode, day: string, clientId: string): Promise<DailyBoard> {
-  return request(`/api/leaderboard?mode=${mode}&day=${day}`, { headers: { "X-Client-Id": clientId } });
+export function fetchDailyBoard(game: GameId, mode: string, day: string, clientId: string): Promise<DailyBoard> {
+  return request(`/api/leaderboard?game=${game}&mode=${mode}&day=${day}`, { headers: { "X-Client-Id": clientId } });
 }
 
-export function fetchAllTimeBoard(mode: Mode, clientId: string): Promise<AllTimeBoard> {
-  return request(`/api/leaderboard?mode=${mode}&day=all`, { headers: { "X-Client-Id": clientId } });
+export function fetchAllTimeBoard(game: GameId, mode: string, clientId: string): Promise<AllTimeBoard> {
+  return request(`/api/leaderboard?game=${game}&mode=${mode}&day=all`, { headers: { "X-Client-Id": clientId } });
 }

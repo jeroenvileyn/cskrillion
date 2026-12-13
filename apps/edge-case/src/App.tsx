@@ -1,12 +1,13 @@
 import { useCallback, useState } from "react";
 import { Home } from "./components/Home";
-import { Leaderboard } from "./components/Leaderboard";
-import { Nickname } from "./components/Nickname";
+import { ArcadeLink } from "@core/components/ArcadeLink";
+import { Leaderboard } from "@core/components/Leaderboard";
+import { Nickname } from "@core/components/Nickname";
 import { Results } from "./components/Results";
 import { Reveal } from "./components/Reveal";
 import { Round } from "./components/Round";
-import { scoreboardEnabled } from "./game/api";
-import { getNickname, stats } from "./game/profile";
+import { scoreboardEnabled } from "@core/api";
+import { getNickname, stats } from "@core/profile";
 import { dailyStatus, newGame, puzzleNumber, saveDaily, totalScore, type GameState, type Mode, type RoundResult } from "./game/session";
 
 type Screen = "home" | "nickname" | "round" | "reveal" | "results" | "leaderboard";
@@ -91,14 +92,17 @@ export function App() {
   const prompt = game?.prompts[round];
   const result = game?.results[round];
   const playing = screen === "round" || screen === "reveal";
-  const streak = stats().streak;
+  const streak = stats().streak; // any game counts towards the daily streak
 
   return (
     <>
       <header className="topbar">
-        <button className="logo" onClick={() => !playing && setScreen("home")} disabled={playing} aria-label="Edge Case home">
-          &gt;_ edge<span className="accent">case</span>
-        </button>
+        <div className="topbar-left">
+          {!playing && <ArcadeLink />}
+          <button className="logo" onClick={() => !playing && setScreen("home")} disabled={playing} aria-label="Edge Case home">
+            &gt;_ edge<span className="accent">case</span>
+          </button>
+        </div>
         <nav className="topnav">
           <span className="muted hide-narrow">Daily #{puzzleNumber()}</span>
           {streak > 0 && (
@@ -156,7 +160,7 @@ export function App() {
             onLeaderboard={() => openBoard(game.mode, "results")}
           />
         )}
-        {screen === "leaderboard" && <Leaderboard key={boardMode} initialMode={boardMode} onBack={() => setScreen(boardBack)} />}
+        {screen === "leaderboard" && <Leaderboard game="edge-case" key={boardMode} initialMode={boardMode} onBack={() => setScreen(boardBack)} />}
       </main>
     </>
   );

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildIndex, distance, match, normalize } from "../shared/matcher";
-import { findPrompt } from "../shared/prompts";
+import { buildIndex, distance, match, normalize } from "../shared/edge-case/matcher";
+import { findPrompt } from "../shared/edge-case/prompts";
 
 function judge(promptId: string, input: string) {
   const prompt = findPrompt(promptId)!;

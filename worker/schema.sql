@@ -9,19 +9,20 @@ CREATE TABLE IF NOT EXISTS players (
 );
 
 CREATE TABLE IF NOT EXISTS scores (
+  game       TEXT NOT NULL,              -- edge-case | spot-the-bug (shared/games.ts)
   day        TEXT NOT NULL,              -- player's local date of the daily, YYYY-MM-DD
-  mode       TEXT NOT NULL,              -- cyber | software | combined
+  mode       TEXT NOT NULL,              -- the game's mode, e.g. cyber or security
   client_id  TEXT NOT NULL REFERENCES players(client_id) ON DELETE CASCADE,
   points     INTEGER NOT NULL,           -- recomputed on the server from the answers
   squares    TEXT NOT NULL,              -- emoji summary, one per round
-  zero_days  INTEGER NOT NULL,
-  answers    TEXT NOT NULL,              -- JSON array of accepted answers, kept for moderation
+  highlights INTEGER NOT NULL,           -- Zero-Days found / bugs found on the first try
+  answers    TEXT NOT NULL,              -- JSON of what the player did, kept for moderation
   created_at INTEGER NOT NULL,
-  PRIMARY KEY (day, mode, client_id)
+  PRIMARY KEY (game, day, mode, client_id)
 );
 
-CREATE INDEX IF NOT EXISTS scores_daily ON scores (day, mode, points DESC, created_at);
-CREATE INDEX IF NOT EXISTS scores_player ON scores (mode, client_id);
+CREATE INDEX IF NOT EXISTS scores_daily ON scores (game, day, mode, points DESC, created_at);
+CREATE INDEX IF NOT EXISTS scores_player ON scores (game, mode, client_id);
 
 CREATE TABLE IF NOT EXISTS rate_limits (
   bucket     TEXT PRIMARY KEY,           -- hashed IP + hour

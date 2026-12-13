@@ -1,9 +1,9 @@
 // Game state, daily persistence and sharing. Daily selection itself lives in shared/daily.ts.
-import { dailyPrompts, MAX_SCORE, MODES, pickPrompts, puzzleNumber, ROUNDS, todayKey, type Mode } from "../../shared/daily";
-import { tierInfo } from "../../shared/tiers";
-import type { Prompt, Theme, TierKey } from "../../shared/types";
+import { dailyPrompts, MAX_SCORE, MODES, pickPrompts, puzzleNumber, ROUNDS, todayKey, type Mode } from "@shared/edge-case/daily";
+import { tierInfo } from "@shared/edge-case/tiers";
+import type { Prompt, Theme, TierKey } from "@shared/edge-case/types";
 
-export { MODES, ROUNDS, ROUND_SECONDS, puzzleNumber, todayKey, type Mode } from "../../shared/daily";
+export { MODES, ROUNDS, ROUND_SECONDS, puzzleNumber, todayKey, type Mode } from "@shared/edge-case/daily";
 
 export const THEME_LABEL: Record<Theme, string> = { cyber: "Cybersecurity", software: "Software Engineering" };
 

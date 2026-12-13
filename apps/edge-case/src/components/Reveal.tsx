@@ -1,10 +1,10 @@
 import { useMemo, useRef, useEffect } from "react";
-import { buildIndex } from "../../shared/matcher";
-import { tierInfo } from "../../shared/tiers";
-import type { Prompt, TierKey } from "../../shared/types";
-import { shuffle } from "../../shared/daily";
+import { buildIndex } from "@shared/edge-case/matcher";
+import { tierInfo } from "@shared/edge-case/tiers";
+import type { Prompt, TierKey } from "@shared/edge-case/types";
+import { shuffle } from "@shared/edge-case/daily";
 import type { RoundResult } from "../game/session";
-import { Confetti, CountUp } from "./Effects";
+import { Confetti, CountUp } from "@core/components/Effects";
 import { TierTag } from "./TierTag";
 
 interface Props {

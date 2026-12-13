@@ -1,9 +1,9 @@
-import { TIERS } from "../../shared/tiers";
-import { scoreboardEnabled } from "../game/api";
-import { stats } from "../game/profile";
+import { TIERS } from "@shared/edge-case/tiers";
+import { scoreboardEnabled } from "@core/api";
+import { stats } from "@core/profile";
 import { dailyStatus, loadDaily, MODES, totalScore, type Mode } from "../game/session";
-import { tierInfo } from "../../shared/tiers";
-import { NextDailyCountdown } from "./Effects";
+import { tierInfo } from "@shared/edge-case/tiers";
+import { NextDailyCountdown } from "@core/components/Effects";
 import { TierTag } from "./TierTag";
 
 const DAILY_LABEL = { new: "Play daily", started: "Continue daily", done: "View today's result" } as const;
@@ -14,7 +14,7 @@ interface Props {
 }
 
 export function Home({ onStart, onLeaderboard }: Props) {
-  const s = stats();
+  const s = stats("edge-case");
 
   return (
     <section className="screen">
@@ -33,7 +33,7 @@ export function Home({ onStart, onLeaderboard }: Props) {
           <Stat label="Dailies" value={s.games} />
           <Stat label="Average" value={s.average} />
           <Stat label="Best" value={s.best} />
-          <Stat label="Zero-Days" value={s.zeroDays} />
+          <Stat label="Zero-Days" value={s.highlights} />
         </div>
       )}
 

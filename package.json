@@ -1,7 +1,7 @@
 {
-  "name": "edge-case",
+  "name": "games",
   "private": true,
-  "version": "0.4.0",
+  "version": "0.5.0",
   "type": "module",
   "scripts": {
     "dev": "concurrently -k -n api,web -c blue,green \"npm:dev:api\" \"npm:dev:web\"",
@@ -11,8 +11,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "db:init": "wrangler d1 execute edgecase --local --file worker/schema.sql",
-    "db:init:remote": "wrangler d1 execute edgecase --remote --file worker/schema.sql",
+    "db:init": "wrangler d1 execute games --local --file worker/schema.sql",
+    "db:init:remote": "wrangler d1 execute games --remote --file worker/schema.sql",
     "deploy:api": "wrangler deploy"
   },
   "dependencies": {

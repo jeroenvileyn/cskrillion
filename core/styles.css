@@ -233,3 +233,8 @@ table.results { width: 100%; border-collapse: collapse; margin: 16px 0; font-siz
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Arcade navigation */
+.topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.arcade-link { color: var(--muted); text-decoration: none; font: 600 14px var(--mono); white-space: nowrap; }
+.arcade-link:hover { color: var(--accent); }

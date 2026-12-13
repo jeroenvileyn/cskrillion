@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { AllTimeBoard, DailyBoard, SubmitScoreResponse } from "../shared/api";
-import { dailyPrompts, type Mode } from "../shared/daily";
+import { dailyPrompts, type Mode } from "../shared/edge-case/daily";
+import { bugLines, dailySnippets } from "../shared/spot-the-bug/daily";
 import { handle, type Database, type Env, type Statement } from "../worker/app";
 
 function d1(db: DatabaseSync): Database {
@@ -47,7 +48,7 @@ function answers(mode: Mode, zeros: number): (string | null)[] {
 }
 
 const submit = (clientId: string, nickname: string, body: Partial<{ mode: Mode; day: string; answers: (string | null)[] }> = {}) =>
-  call("POST", "/api/scores", { clientId, nickname, mode: "cyber", day: DAY, answers: answers("cyber", 1), ...body });
+  call("POST", "/api/scores", { clientId, nickname, game: "edge-case", mode: "cyber", day: DAY, answers: answers("cyber", 1), ...body });
 
 describe("POST /api/scores", () => {
   it("re-scores the answers on the server", async () => {
@@ -146,7 +147,7 @@ describe("GET /api/leaderboard", () => {
     const tomorrow = NOW + 86400000;
     const day2 = "2026-12-15";
     const a2 = dailyPrompts("cyber", day2).map(p => p.tiers.hello[0]!.split("|")[0]!);
-    await call("POST", "/api/scores", { clientId: CAROL, nickname: "Carol", mode: "cyber", day: day2, answers: a2 }, {}, tomorrow);
+    await call("POST", "/api/scores", { clientId: CAROL, nickname: "Carol", game: "edge-case", mode: "cyber", day: day2, answers: a2 }, {}, tomorrow);
 
     const board = (await (await call("GET", "/api/leaderboard?mode=cyber&day=all")).json()) as AllTimeBoard;
     expect(board.entries.map(e => [e.rank, e.nickname, e.points, e.games, e.best])).toEqual([
@@ -159,6 +160,46 @@ describe("GET /api/leaderboard", () => {
   it("rejects bad parameters", async () => {
     expect((await call("GET", "/api/leaderboard?mode=cyber&day=yesterday")).status).toBe(400);
     expect((await call("GET", "/api/leaderboard?mode=nope&day=all")).status).toBe(400);
+  });
+});
+
+describe("Spot the Bug", () => {
+  const right = (mode: "security" | "logic" | "mixed") => dailySnippets(mode, DAY).map(s => [bugLines(s)[0]!]);
+  const wrongLine = (mode: "security" | "logic" | "mixed", i: number) => {
+    const s = dailySnippets(mode, DAY)[i]!;
+    return [1, 2, 3, 4, 5].find(n => !bugLines(s).includes(n))!;
+  };
+  const spot = (clientId: string, nickname: string, mode: string, answers: unknown) =>
+    call("POST", "/api/scores", { clientId, nickname, game: "spot-the-bug", mode, day: DAY, answers });
+
+  it("scores clicks on the server", async () => {
+    const clicks = right("security");
+    clicks[0] = [wrongLine("security", 0), ...clicks[0]!]; // second try
+    clicks[1] = [wrongLine("security", 1), wrongLine("security", 1), wrongLine("security", 1)]; // missed
+    const data = (await (await spot(ALICE, "Alice", "security", clicks)).json()) as SubmitScoreResponse;
+    expect(data.points).toBe(50 + 0 + 3 * 100);
+    expect(data.squares).toBe("🟨🟥🟩🟩🟩");
+  });
+
+  it("rejects more than three clicks on a snippet", async () => {
+    const clicks = right("logic").map((c, i) => (i === 0 ? [wrongLine("logic", 0), wrongLine("logic", 0), wrongLine("logic", 0), ...c] : c));
+    expect((await spot(ALICE, "Alice", "logic", clicks)).status).toBe(400); // more than three clicks is not a real game
+  });
+
+  it("keeps games apart on the scoreboard", async () => {
+    await submit(ALICE, "Alice", { answers: answers("cyber", 3) });
+    await spot(BOB, "Bob", "mixed", right("mixed"));
+    const board = (await (await call("GET", `/api/leaderboard?game=spot-the-bug&mode=mixed&day=${DAY}`)).json()) as DailyBoard;
+    expect(board.entries.map(e => [e.nickname, e.points])).toEqual([["Bob", 500]]);
+    const edge = (await (await call("GET", `/api/leaderboard?game=edge-case&mode=cyber&day=${DAY}`)).json()) as DailyBoard;
+    expect(edge.entries.map(e => e.nickname)).toEqual(["Alice"]);
+  });
+
+  it("rejects modes from another game and bad answers", async () => {
+    expect((await spot(ALICE, "Alice", "cyber", right("security"))).status).toBe(400);
+    expect((await spot(ALICE, "Alice", "security", ["a", "b", "c", "d", "e"])).status).toBe(400);
+    expect((await spot(ALICE, "Alice", "security", right("security").slice(1))).status).toBe(400);
+    expect((await call("POST", "/api/scores", { clientId: ALICE, nickname: "Alice", game: "chess", mode: "x", day: DAY, answers: [] })).status).toBe(400);
   });
 });
 

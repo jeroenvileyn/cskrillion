@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { checkNickname, NICK_MAX } from "../../shared/nickname";
-import { ApiFailure, changeNickname, scoreboardEnabled } from "../game/api";
-import { clientId, getNickname, setNickname } from "../game/profile";
+import { ApiFailure, changeNickname, scoreboardEnabled } from "../api";
+import { clientId, getNickname, setNickname } from "../profile";
 
 interface Props {
   /** Why we're asking: shown as the heading. */

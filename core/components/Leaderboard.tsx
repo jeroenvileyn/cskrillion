@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
 import type { AllTimeBoard, AllTimeEntry, DailyBoard, DailyEntry } from "../../shared/api";
-import { MODE_KEYS, MODES, puzzleNumber, todayKey, type Mode } from "../../shared/daily";
-import { ApiFailure, fetchAllTimeBoard, fetchDailyBoard } from "../game/api";
-import { clientId } from "../game/profile";
+import { puzzleNumber, todayKey } from "../../shared/daily";
+import { GAMES, type GameId } from "../../shared/games";
+import { ApiFailure, fetchAllTimeBoard, fetchDailyBoard } from "../api";
+import { clientId } from "../profile";
 
 type Range = "today" | "alltime";
 
 interface Props {
-  initialMode?: Mode;
+  game: GameId;
+  initialMode?: string;
   /** Compact = top 10 + your row, no tabs (used on the results screen). */
   compact?: boolean;
   /** Bump to refetch, e.g. after submitting a score. */
@@ -15,8 +17,9 @@ interface Props {
   onBack?: () => void;
 }
 
-export function Leaderboard({ initialMode = "cyber", compact = false, refreshKey = 0, onBack }: Props) {
-  const [mode, setMode] = useState<Mode>(initialMode);
+export function Leaderboard({ game, initialMode, compact = false, refreshKey = 0, onBack }: Props) {
+  const info = GAMES[game];
+  const [mode, setMode] = useState<string>(initialMode ?? info.modes[0]!.key);
   const [range, setRange] = useState<Range>("today");
   const [board, setBoard] = useState<DailyBoard | AllTimeBoard | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -24,14 +27,14 @@ export function Leaderboard({ initialMode = "cyber", compact = false, refreshKey
   useEffect(() => {
     let live = true;
     setError(null);
-    const load = range === "today" ? fetchDailyBoard(mode, todayKey(), clientId()) : fetchAllTimeBoard(mode, clientId());
+    const load = range === "today" ? fetchDailyBoard(game, mode, todayKey(), clientId()) : fetchAllTimeBoard(game, mode, clientId());
     load
       .then(b => live && setBoard(b))
       .catch(err => live && setError(err instanceof ApiFailure ? err.message : "Couldn't load the scoreboard."));
     return () => {
       live = false;
     };
-  }, [mode, range, refreshKey]);
+  }, [game, mode, range, refreshKey]);
 
   const rows: (DailyEntry | AllTimeEntry)[] = board ? [...board.entries.slice(0, compact ? 10 : undefined)] : [];
   const you = board ? (board.you ?? (compact ? board.entries.slice(10).find(e => e.you) : undefined) ?? null) : null;
@@ -43,15 +46,15 @@ export function Leaderboard({ initialMode = "cyber", compact = false, refreshKey
         <>
           <h1>Scoreboard</h1>
           <div className="tabs" role="tablist" aria-label="Mode">
-            {MODE_KEYS.map(m => (
-              <button key={m} role="tab" aria-selected={mode === m} className={mode === m ? "tab active" : "tab"} data-theme={m} onClick={() => setMode(m)}>
-                {MODES[m].label}
+            {info.modes.map(m => (
+              <button key={m.key} role="tab" aria-selected={mode === m.key} className={mode === m.key ? "tab active" : "tab"} data-theme={m.key} onClick={() => setMode(m.key)}>
+                {m.label}
               </button>
             ))}
           </div>
           <div className="tabs small-tabs" role="tablist" aria-label="Period">
             <button role="tab" aria-selected={range === "today"} className={range === "today" ? "tab active" : "tab"} onClick={() => setRange("today")}>
-              Today · #{puzzleNumber()}
+              Today · #{puzzleNumber(info.launchDay)}
             </button>
             <button role="tab" aria-selected={range === "alltime"} className={range === "alltime" ? "tab active" : "tab"} onClick={() => setRange("alltime")}>
               All time

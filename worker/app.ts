@@ -3,9 +3,10 @@
 import type {
   AllTimeBoard, AllTimeEntry, ApiError, DailyBoard, DailyEntry, NicknameRequest, SubmitScoreRequest, SubmitScoreResponse
 } from "../shared/api";
-import { addDays, isDayKey, isMode, puzzleNumber, utcDayKey, type Mode } from "../shared/daily";
+import { addDays, isDayKey, puzzleNumber, utcDayKey } from "../shared/daily";
+import { GAMES, isGameId, isGameMode, type GameId } from "../shared/games";
 import { checkNickname } from "../shared/nickname";
-import { scoreDaily, squares } from "../shared/scoring";
+import { scoreSubmission } from "../shared/scorers";
 
 // ---------- minimal D1-compatible interface ----------
 export interface Statement {
@@ -113,17 +114,22 @@ async function claimNickname(env: Env, clientId: string, raw: unknown, now: numb
 }
 
 /** Only today's daily can be submitted. "Today" depends on the player's time zone, so allow UTC ±1 day. */
-function requireCurrentDay(day: unknown, now: number): string {
+function requireCurrentDay(game: GameId, day: unknown, now: number): string {
   if (!isDayKey(day)) throw new HttpError(400, "Invalid day.");
   const utc = utcDayKey(new Date(now));
-  if (day < addDays(utc, -1) || day > addDays(utc, 1) || puzzleNumber(day) < 1) {
+  if (day < addDays(utc, -1) || day > addDays(utc, 1) || puzzleNumber(GAMES[game].launchDay, day) < 1) {
     throw new HttpError(400, "That daily is closed.", "day_closed");
   }
   return day;
 }
 
-function requireMode(mode: unknown): Mode {
-  if (!isMode(mode)) throw new HttpError(400, "Invalid mode.");
+function requireGame(game: unknown): GameId {
+  if (!isGameId(game)) throw new HttpError(400, "Unknown game.");
+  return game;
+}
+
+function requireMode(game: GameId, mode: unknown): string {
+  if (!isGameMode(game, mode)) throw new HttpError(400, "Invalid mode.");
   return mode;
 }
 
@@ -140,29 +146,25 @@ function withRanks<T extends { points: number }>(rows: T[]): (T & { rank: number
 async function submitScore(request: Request, env: Env, now: number): Promise<Response> {
   const body = (await readJson(request)) as Partial<SubmitScoreRequest>;
   const clientId = requireClientId(body.clientId);
-  const mode = requireMode(body.mode);
-  const day = requireCurrentDay(body.day, now);
-  if (!Array.isArray(body.answers) || body.answers.some(a => a !== null && typeof a !== "string")) {
-    throw new HttpError(400, "Invalid answers.");
-  }
+  const game = requireGame(body.game);
+  const mode = requireMode(game, body.mode);
+  const day = requireCurrentDay(game, body.day, now);
+  const scored = scoreSubmission(game, mode, day, body.answers);
+  if (!scored) throw new HttpError(400, "Invalid answers.");
   await rateLimit(request, env, now);
-
-  const rounds = scoreDaily(mode, day, body.answers as (string | null)[]);
-  if (!rounds) throw new HttpError(400, "Wrong number of answers.");
   await claimNickname(env, clientId, body.nickname, now);
 
-  const points = rounds.reduce((s, r) => s + r.points, 0);
   const inserted = await env.DB.prepare(
-    `INSERT INTO scores (day, mode, client_id, points, squares, zero_days, answers, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING RETURNING points`
-  ).bind(day, mode, clientId, points, squares(rounds), rounds.filter(r => r.tier === "zero").length,
-    JSON.stringify(rounds.map(r => r.answer)), now).first<{ points: number }>();
+    `INSERT INTO scores (game, day, mode, client_id, points, squares, highlights, answers, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING RETURNING points`
+  ).bind(game, day, mode, clientId, scored.points, scored.squares, scored.highlights,
+    JSON.stringify(scored.stored), now).first<{ points: number }>();
 
-  const mine = await env.DB.prepare("SELECT points, squares FROM scores WHERE day = ? AND mode = ? AND client_id = ?")
-    .bind(day, mode, clientId).first<{ points: number; squares: string }>();
+  const mine = await env.DB.prepare("SELECT points, squares FROM scores WHERE game = ? AND day = ? AND mode = ? AND client_id = ?")
+    .bind(game, day, mode, clientId).first<{ points: number; squares: string }>();
   const stats = await env.DB.prepare(
-    "SELECT COUNT(*) AS players, SUM(CASE WHEN points > ? THEN 1 ELSE 0 END) AS better FROM scores WHERE day = ? AND mode = ?"
-  ).bind(mine!.points, day, mode).first<{ players: number; better: number }>();
+    "SELECT COUNT(*) AS players, SUM(CASE WHEN points > ? THEN 1 ELSE 0 END) AS better FROM scores WHERE game = ? AND day = ? AND mode = ?"
+  ).bind(mine!.points, game, day, mode).first<{ players: number; better: number }>();
 
   return json({
     points: mine!.points,
@@ -181,64 +183,66 @@ async function setNickname(request: Request, env: Env, now: number): Promise<Res
   return json({ nickname });
 }
 
-async function dailyBoard(env: Env, mode: Mode, day: string, clientId: string | null): Promise<DailyBoard> {
+async function dailyBoard(env: Env, game: GameId, mode: string, day: string, clientId: string | null): Promise<DailyBoard> {
   const { results } = await env.DB.prepare(
     `SELECT p.nickname, s.points, s.squares, s.client_id = ? AS you
      FROM scores s JOIN players p ON p.client_id = s.client_id
-     WHERE s.day = ? AND s.mode = ? ORDER BY s.points DESC, s.created_at ASC LIMIT ?`
-  ).bind(clientId ?? "", day, mode, TOP).all<{ nickname: string; points: number; squares: string; you: number }>();
+     WHERE s.game = ? AND s.day = ? AND s.mode = ? ORDER BY s.points DESC, s.created_at ASC LIMIT ?`
+  ).bind(clientId ?? "", game, day, mode, TOP).all<{ nickname: string; points: number; squares: string; you: number }>();
   const entries: DailyEntry[] = withRanks(results).map(r => ({ ...r, you: !!r.you }));
-  const total = await env.DB.prepare("SELECT COUNT(*) AS n FROM scores WHERE day = ? AND mode = ?").bind(day, mode).first<{ n: number }>();
+  const total = await env.DB.prepare("SELECT COUNT(*) AS n FROM scores WHERE game = ? AND day = ? AND mode = ?").bind(game, day, mode).first<{ n: number }>();
 
   let you: DailyEntry | null = null;
   if (clientId && !entries.some(e => e.you)) {
     const mine = await env.DB.prepare(
       `SELECT p.nickname, s.points, s.squares FROM scores s JOIN players p ON p.client_id = s.client_id
-       WHERE s.day = ? AND s.mode = ? AND s.client_id = ?`
-    ).bind(day, mode, clientId).first<{ nickname: string; points: number; squares: string }>();
+       WHERE s.game = ? AND s.day = ? AND s.mode = ? AND s.client_id = ?`
+    ).bind(game, day, mode, clientId).first<{ nickname: string; points: number; squares: string }>();
     if (mine) {
-      const better = await env.DB.prepare("SELECT COUNT(*) AS n FROM scores WHERE day = ? AND mode = ? AND points > ?")
-        .bind(day, mode, mine.points).first<{ n: number }>();
+      const better = await env.DB.prepare("SELECT COUNT(*) AS n FROM scores WHERE game = ? AND day = ? AND mode = ? AND points > ?")
+        .bind(game, day, mode, mine.points).first<{ n: number }>();
       you = { ...mine, rank: (better?.n ?? 0) + 1, you: true };
     }
   }
-  return { kind: "daily", mode, day, players: total?.n ?? 0, entries, you };
+  return { kind: "daily", game, mode, day, players: total?.n ?? 0, entries, you };
 }
 
-async function allTimeBoard(env: Env, mode: Mode, clientId: string | null): Promise<AllTimeBoard> {
+async function allTimeBoard(env: Env, game: GameId, mode: string, clientId: string | null): Promise<AllTimeBoard> {
   const { results } = await env.DB.prepare(
     `SELECT p.nickname, SUM(s.points) AS points, COUNT(*) AS games, MAX(s.points) AS best, s.client_id = ? AS you
      FROM scores s JOIN players p ON p.client_id = s.client_id
-     WHERE s.mode = ? GROUP BY s.client_id ORDER BY points DESC, MIN(s.created_at) ASC LIMIT ?`
-  ).bind(clientId ?? "", mode, TOP).all<{ nickname: string; points: number; games: number; best: number; you: number }>();
+     WHERE s.game = ? AND s.mode = ? GROUP BY s.client_id ORDER BY points DESC, MIN(s.created_at) ASC LIMIT ?`
+  ).bind(clientId ?? "", game, mode, TOP).all<{ nickname: string; points: number; games: number; best: number; you: number }>();
   const entries: AllTimeEntry[] = withRanks(results).map(r => ({ ...r, you: !!r.you }));
-  const total = await env.DB.prepare("SELECT COUNT(DISTINCT client_id) AS n FROM scores WHERE mode = ?").bind(mode).first<{ n: number }>();
+  const total = await env.DB.prepare("SELECT COUNT(DISTINCT client_id) AS n FROM scores WHERE game = ? AND mode = ?").bind(game, mode).first<{ n: number }>();
 
   let you: AllTimeEntry | null = null;
   if (clientId && !entries.some(e => e.you)) {
     const mine = await env.DB.prepare(
       `SELECT p.nickname, SUM(s.points) AS points, COUNT(*) AS games, MAX(s.points) AS best
-       FROM scores s JOIN players p ON p.client_id = s.client_id WHERE s.mode = ? AND s.client_id = ? GROUP BY s.client_id`
-    ).bind(mode, clientId).first<{ nickname: string; points: number; games: number; best: number }>();
+       FROM scores s JOIN players p ON p.client_id = s.client_id WHERE s.game = ? AND s.mode = ? AND s.client_id = ? GROUP BY s.client_id`
+    ).bind(game, mode, clientId).first<{ nickname: string; points: number; games: number; best: number }>();
     if (mine) {
       const better = await env.DB.prepare(
-        "SELECT COUNT(*) AS n FROM (SELECT SUM(points) AS t FROM scores WHERE mode = ? GROUP BY client_id) WHERE t > ?"
-      ).bind(mode, mine.points).first<{ n: number }>();
+        "SELECT COUNT(*) AS n FROM (SELECT SUM(points) AS t FROM scores WHERE game = ? AND mode = ? GROUP BY client_id) WHERE t > ?"
+      ).bind(game, mode, mine.points).first<{ n: number }>();
       you = { ...mine, rank: (better?.n ?? 0) + 1, you: true };
     }
   }
-  return { kind: "alltime", mode, players: total?.n ?? 0, entries, you };
+  return { kind: "alltime", game, mode, players: total?.n ?? 0, entries, you };
 }
 
 async function leaderboard(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
-  const mode = requireMode(url.searchParams.get("mode"));
+  // Older Edge Case builds didn't send ?game=.
+  const game = requireGame(url.searchParams.get("game") ?? "edge-case");
+  const mode = requireMode(game, url.searchParams.get("mode"));
   const header = request.headers.get("X-Client-Id");
   const clientId = header && CLIENT_ID.test(header) ? header.toLowerCase() : null;
   const day = url.searchParams.get("day");
-  if (day === "all") return json(await allTimeBoard(env, mode, clientId));
+  if (day === "all") return json(await allTimeBoard(env, game, mode, clientId));
   if (!isDayKey(day)) throw new HttpError(400, "Invalid day.");
-  return json(await dailyBoard(env, mode, day, clientId));
+  return json(await dailyBoard(env, game, mode, day, clientId));
 }
 
 export async function handle(request: Request, env: Env, now = Date.now()): Promise<Response> {

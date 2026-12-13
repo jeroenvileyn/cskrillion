@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import type { SubmitScoreResponse } from "../../shared/api";
-import { ApiFailure, scoreboardEnabled, submitScore } from "../game/api";
-import { clientId, getNickname, getSubmission, recordDaily, saveSubmission } from "../game/profile";
-import { isComplete, MODES, puzzleNumber, rankFor, shareText, totalScore, type GameState } from "../game/session";
-import { Confetti, CountUp } from "./Effects";
-import { Leaderboard } from "./Leaderboard";
-import { TierTag } from "./TierTag";
+import { ApiFailure, scoreboardEnabled, submitScore } from "@core/api";
+import { Confetti, CountUp } from "@core/components/Effects";
+import { Leaderboard } from "@core/components/Leaderboard";
+import { clientId, getNickname, getSubmission, recordDaily, saveSubmission } from "@core/profile";
+import type { SubmitScoreResponse } from "@shared/api";
+import { modeLabel } from "@shared/games";
+import { puzzleNumber } from "@shared/spot-the-bug/daily";
+import { isComplete, rankFor, scored, shareText, totalScore, type GameState } from "../session";
 
 interface Props {
   game: GameState;
@@ -15,29 +16,33 @@ interface Props {
 }
 
 type Submit =
-  | { state: "idle" | "sending" }
+  | { state: "idle" }
+  | { state: "sending" }
   | { state: "done"; result: SubmitScoreResponse }
   | { state: "error"; message: string; nicknameProblem: boolean };
 
 export function Results({ game, onHome, onJoin, onLeaderboard }: Props) {
+  const ref = { game: "spot-the-bug" as const, day: game.day, mode: game.mode };
   const [copyStatus, setCopyStatus] = useState("");
   const [submit, setSubmit] = useState<Submit>(() => {
-    const saved = game.daily ? getSubmission(game) : null;
+    const saved = game.daily ? getSubmission(ref) : null;
     return saved ? { state: "done", result: saved } : { state: "idle" };
   });
   const [refresh, setRefresh] = useState(0);
   const sentOnce = useRef(false);
 
-  const max = game.prompts.length * 100;
-  const total = totalScore(game.results);
-  const label = MODES[game.mode].label;
+  const rounds = scored(game);
+  const max = game.snippets.length * 100;
+  const total = totalScore(game);
+  const label = modeLabel("spot-the-bug", game.mode);
   const nickname = getNickname();
   const ranked = game.daily && isComplete(game);
-  const zeroDays = game.results.filter(r => r.tier === "zero").length;
+  const firstTry = rounds.filter(r => r.tries === 1).length;
+  const squares = rounds.map(r => r.square).join("");
 
   useEffect(() => {
-    if (ranked) recordDaily(game);
-  }, [game, ranked]);
+    if (ranked) recordDaily({ ...ref, points: total, squares, highlights: firstTry });
+  }, [ranked, total, squares, firstTry]);
 
   const send = async () => {
     if (!nickname) return;
@@ -46,11 +51,12 @@ export function Results({ game, onHome, onJoin, onLeaderboard }: Props) {
       const result = await submitScore({
         clientId: clientId(),
         nickname,
+        game: "spot-the-bug",
         mode: game.mode,
         day: game.day,
-        answers: game.results.map(r => r.answer)
+        answers: game.rounds.map(r => r.clicks)
       });
-      saveSubmission(game, result, nickname);
+      saveSubmission(ref, result, nickname);
       setSubmit({ state: "done", result });
       setRefresh(n => n + 1);
     } catch (err) {
@@ -59,7 +65,6 @@ export function Results({ game, onHome, onJoin, onLeaderboard }: Props) {
     }
   };
 
-  // Submit automatically once, the first time a finished daily is shown.
   useEffect(() => {
     if (!scoreboardEnabled || !ranked || !nickname || submit.state !== "idle" || sentOnce.current) return;
     sentOnce.current = true;
@@ -90,7 +95,7 @@ export function Results({ game, onHome, onJoin, onLeaderboard }: Props) {
       </div>
       <p className="rank">
         {rankFor(total / max)}
-        {zeroDays > 0 && <span className="zero-count"> · {zeroDays} Zero-Day{zeroDays > 1 ? "s" : ""} found</span>}
+        {firstTry > 0 && <span className="zero-count"> · {firstTry} found first try</span>}
       </p>
 
       {scoreboardEnabled && ranked && (
@@ -106,8 +111,7 @@ export function Results({ game, onHome, onJoin, onLeaderboard }: Props) {
           {nickname && submit.state === "sending" && <p className="muted">Submitting your score…</p>}
           {nickname && submit.state === "done" && (
             <p className="placing">
-              <span className="placing-rank">#{submit.result.rank}</span> of {submit.result.players} today as{" "}
-              <strong>{nickname}</strong>
+              <span className="placing-rank">#{submit.result.rank}</span> of {submit.result.players} today as <strong>{nickname}</strong>
               {submit.result.duplicate && <span className="muted small"> (your first run counts)</span>}
             </p>
           )}
@@ -134,23 +138,21 @@ export function Results({ game, onHome, onJoin, onLeaderboard }: Props) {
         <thead>
           <tr>
             <th>#</th>
-            <th>Prompt</th>
-            <th>Your answer</th>
-            <th>Tier</th>
+            <th>Snippet</th>
+            <th className="hide-narrow">Bug</th>
+            <th></th>
             <th>Pts</th>
           </tr>
         </thead>
         <tbody>
-          {game.results.map((r, i) => {
-            const prompt = game.prompts.find(p => p.id === r.promptId) ?? game.prompts[i];
+          {rounds.map((r, i) => {
+            const s = game.snippets[i]!;
             return (
-              <tr key={i}>
+              <tr key={s.id}>
                 <td className="num">{i + 1}</td>
-                <td className="prompt-cell">{prompt?.prompt}</td>
-                <td>{r.answer ?? "—"}</td>
-                <td>
-                  <TierTag tier={r.tier} />
-                </td>
+                <td className="prompt-cell">{s.title}</td>
+                <td className="hide-narrow muted small">{s.cwe ?? "logic"}</td>
+                <td>{r.square}</td>
                 <td className="num">{r.points}</td>
               </tr>
             );
@@ -172,7 +174,7 @@ export function Results({ game, onHome, onJoin, onLeaderboard }: Props) {
       {scoreboardEnabled && game.daily && (
         <>
           <h2>Today's top players · {label}</h2>
-          <Leaderboard initialMode={game.mode} compact refreshKey={refresh} />
+          <Leaderboard game="spot-the-bug" initialMode={game.mode} compact refreshKey={refresh} />
           <button className="btn ghost small-btn" onClick={onLeaderboard}>
             Full scoreboard
           </button>

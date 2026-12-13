@@ -1,15 +1,17 @@
-// Request/response shapes of the scoreboard API (worker/).
-import type { Mode } from "./daily";
+// Request/response shapes of the scoreboard API (worker/), shared by every game.
+import type { GameId } from "./games";
 
 export interface SubmitScoreRequest {
   /** Random id kept in the player's browser; never shown to other players. */
   clientId: string;
   nickname: string;
-  mode: Mode;
+  game: GameId;
+  /** One of the game's modes, e.g. "cyber" or "security". */
+  mode: string;
   /** The player's local date of the daily, YYYY-MM-DD. */
   day: string;
-  /** Accepted answer per round (canonical name), null for a timeout. */
-  answers: (string | null)[];
+  /** What the player did, in the game's own format; the server re-scores it. */
+  answers: unknown;
 }
 
 export interface SubmitScoreResponse {
@@ -36,7 +38,8 @@ export interface DailyEntry {
 
 export interface DailyBoard {
   kind: "daily";
-  mode: Mode;
+  game: GameId;
+  mode: string;
   day: string;
   players: number;
   entries: DailyEntry[];
@@ -55,7 +58,8 @@ export interface AllTimeEntry {
 
 export interface AllTimeBoard {
   kind: "alltime";
-  mode: Mode;
+  game: GameId;
+  mode: string;
   players: number;
   entries: AllTimeEntry[];
   you: AllTimeEntry | null;

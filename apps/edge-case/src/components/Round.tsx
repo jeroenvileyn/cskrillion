@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { buildIndex, match, normalize } from "../../shared/matcher";
-import { tierInfo } from "../../shared/tiers";
-import type { Prompt } from "../../shared/types";
+import { buildIndex, match, normalize } from "@shared/edge-case/matcher";
+import { tierInfo } from "@shared/edge-case/tiers";
+import type { Prompt } from "@shared/edge-case/types";
 import { ROUND_SECONDS, THEME_LABEL, type RoundResult } from "../game/session";
 
 interface Props {
