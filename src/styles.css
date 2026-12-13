@@ -88,7 +88,7 @@ h3 { font-size: 15px; margin: 24px 0 8px; color: var(--muted); font-weight: 600;
 
 /* Round */
 .round-head { display: flex; gap: 12px; align-items: center; font-family: var(--mono); }
-.round-head #round-score { margin-left: auto; }
+.round-head .round-score { margin-left: auto; }
 .theme-pill { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); }
 .theme-pill[data-theme="cyber"] { color: var(--cyber); border-color: var(--cyber); }
 .theme-pill[data-theme="software"] { color: var(--software); border-color: var(--software); }
@@ -100,17 +100,17 @@ h3 { font-size: 15px; margin: 24px 0 8px; color: var(--muted); font-weight: 600;
 
 .prompt { font-size: 26px; margin: 36px 0 20px; line-height: 1.3; }
 
-#answer-form {
+.answer-form {
   display: flex; gap: 10px; align-items: center;
   background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 8px 8px 14px;
 }
 .caret { font-family: var(--mono); color: var(--accent); font-weight: 700; }
-#answer-input {
+.answer-input {
   flex: 1; min-width: 0; background: transparent; border: 0; color: var(--text);
   font: 18px var(--mono); padding: 6px 0;
 }
-#answer-input:focus { outline: none; }
-#answer-input:disabled { opacity: .5; }
+.answer-input:focus { outline: none; }
+.answer-input:disabled { opacity: .5; }
 .shake { animation: shake .3s; }
 @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 
