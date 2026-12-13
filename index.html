@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edge Case — rare-answer trivia for hackers and engineers</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <span class="logo">&gt;_ edge<span class="accent">case</span></span>
+    <span id="daily-number" class="muted"></span>
+  </header>
+
+  <main>
+    <!-- Home -->
+    <section id="screen-home" class="screen">
+      <h1>Find the <span class="accent">edge case</span>.</h1>
+      <p class="lead">7 prompts. 25 seconds each. One accepted answer per prompt. The obvious answer barely scores: the rarer your answer, the more points it earns.</p>
+      <div id="mode-buttons" class="mode-grid"></div>
+      <h2>Rarity tiers</h2>
+      <ul id="tier-legend" class="legend"></ul>
+      <p class="muted small">Wrong or unknown answers cost nothing, so keep trying until the timer runs out. Small typos are forgiven.</p>
+    </section>
+
+    <!-- Round -->
+    <section id="screen-round" class="screen" hidden>
+      <div class="round-head">
+        <span id="round-label"></span>
+        <span id="round-theme" class="theme-pill"></span>
+        <span id="round-score" class="muted"></span>
+      </div>
+      <div class="timer">
+        <div id="timer-fill" class="timer-fill"></div>
+        <span id="timer-text" class="timer-text"></span>
+      </div>
+      <h2 id="prompt-text" class="prompt"></h2>
+      <form id="answer-form" autocomplete="off">
+        <span class="caret">$</span>
+        <input id="answer-input" type="text" spellcheck="false" placeholder="type an answer and press Enter" aria-label="Your answer">
+        <button type="submit" class="btn primary">Submit</button>
+      </form>
+      <p id="feedback" class="feedback" role="status"></p>
+      <ul id="attempts" class="attempts" aria-label="Rejected answers"></ul>
+      <button id="quit-btn" class="btn ghost small-btn">Quit</button>
+    </section>
+
+    <!-- Reveal -->
+    <section id="screen-reveal" class="screen" hidden>
+      <p id="reveal-prompt" class="muted"></p>
+      <div class="reveal-card">
+        <span id="reveal-tier" class="tier-tag big"></span>
+        <div id="reveal-answer" class="reveal-answer"></div>
+        <div id="reveal-points" class="reveal-points"></div>
+        <p id="reveal-blurb" class="muted"></p>
+      </div>
+      <h3>Rare answers you could have given</h3>
+      <ul id="reveal-others" class="others"></ul>
+      <button id="next-btn" class="btn primary">Next round</button>
+    </section>
+
+    <!-- Results -->
+    <section id="screen-results" class="screen" hidden>
+      <p id="results-title" class="muted"></p>
+      <div class="score-line"><span id="results-score" class="score"></span><span id="results-max" class="muted"></span></div>
+      <p id="results-rank" class="rank"></p>
+      <table class="results">
+        <thead><tr><th>#</th><th>Prompt</th><th>Your answer</th><th>Tier</th><th>Pts</th></tr></thead>
+        <tbody id="results-rows"></tbody>
+      </table>
+      <pre id="share-preview" class="share"></pre>
+      <div class="actions">
+        <button id="share-btn" class="btn primary">Copy result</button>
+        <button id="home-btn" class="btn ghost">Back to menu</button>
+        <span id="copy-status" class="muted"></span>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/matcher.js"></script>
+  <script src="js/data/cyber.js"></script>
+  <script src="js/data/software.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
