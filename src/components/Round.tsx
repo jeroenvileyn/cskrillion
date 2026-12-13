@@ -1,29 +1,42 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { buildIndex, match, normalize } from "../../shared/matcher";
 import { tierInfo } from "../../shared/tiers";
 import type { Prompt } from "../../shared/types";
+import { ANCHOR_PX, prefersStill } from "../game/descent";
+import { createField, toneColor, type Field } from "../game/particles";
 import { ROUND_SECONDS, THEME_LABEL, type RoundResult } from "../game/session";
+import { Bug } from "./Bug";
+import { LayerArt } from "./LayerArt";
+import "./stack.css";
+import "./round.css";
 
 interface Props {
   prompt: Prompt;
   roundNumber: number;
   totalRounds: number;
   score: number;
+  results: readonly RoundResult[];
   onFinish: (result: RoundResult) => void;
   onQuit: () => void;
 }
 
-export function Round({ prompt, roundNumber, totalRounds, score, onFinish, onQuit }: Props) {
+const LOW_MS = 6000;
+
+export function Round({ prompt, roundNumber, totalRounds, score, results, onFinish, onQuit }: Props) {
   const index = useMemo(() => buildIndex(prompt), [prompt]);
   const deadline = useRef(Date.now() + ROUND_SECONDS * 1000);
   const finished = useRef(false);
   const rejected = useRef(new Set<string>());
   const inputRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const field = useRef<Field | null>(null);
 
   const [left, setLeft] = useState(ROUND_SECONDS * 1000);
   const [text, setText] = useState("");
   const [feedback, setFeedback] = useState<string | null>(null);
   const [attempts, setAttempts] = useState<string[]>([]);
+  const [misses, setMisses] = useState(0);
 
   const finish = (result: Omit<RoundResult, "promptId">) => {
     if (finished.current) return;
@@ -41,13 +54,26 @@ export function Round({ prompt, roundNumber, totalRounds, score, onFinish, onQui
     return () => clearInterval(id);
   }, []); // runs once per round: the parent remounts this component for each prompt
 
-  const shake = () => {
-    const input = inputRef.current;
-    if (!input) return;
-    input.classList.remove("shake");
-    void input.offsetWidth; // restart the CSS animation
-    input.classList.add("shake");
-    input.select();
+  useEffect(() => {
+    if (prefersStill()) return;
+    const f = createField(canvasRef.current!);
+    field.current = f;
+    return () => {
+      f.destroy();
+      field.current = null;
+    };
+  }, []);
+
+  /** A rejected answer: the terminal shakes and the bug flinches. */
+  const reject = () => {
+    const form = formRef.current;
+    if (!form) return;
+    form.classList.remove("shake");
+    void form.offsetWidth; // restart the CSS animation
+    form.classList.add("shake");
+    inputRef.current?.select();
+    setMisses(n => n + 1);
+    field.current?.burst(window.innerWidth / 2, ANCHOR_PX + 32, toneColor("zero"), 14);
   };
 
   const submit = (e: FormEvent) => {
@@ -61,7 +87,7 @@ export function Round({ prompt, roundNumber, totalRounds, score, onFinish, onQui
     }
     if (result.kind === "ambiguous") {
       setFeedback(`Close to several answers (${result.options.slice(0, 3).join(", ")}). Be more specific.`);
-      return shake();
+      return reject();
     }
 
     const key = normalize(answer, prompt.strip);
@@ -72,64 +98,104 @@ export function Round({ prompt, roundNumber, totalRounds, score, onFinish, onQui
       setAttempts(a => [...a, answer]);
       setFeedback("Not in the database. Try another answer.");
     }
-    shake();
+    reject();
   };
 
-  const ratio = left / (ROUND_SECONDS * 1000);
+  const seconds = Math.ceil(left / 1000);
+  const low = left < LOW_MS;
 
   return (
-    <section className="screen">
-      <div className="round-head">
-        <span>
-          Round {roundNumber} / {totalRounds}
-        </span>
-        <span className="theme-pill" data-theme={prompt.theme}>
-          {THEME_LABEL[prompt.theme]}
-        </span>
-        <span className="muted round-score">{score} pts</span>
+    <section
+      className={`ask${low ? " low" : ""}${text ? " typing" : ""}`}
+      data-theme={prompt.theme}
+      style={{ "--anchor": `${ANCHOR_PX}px` } as CSSProperties}
+    >
+      <canvas ref={canvasRef} className="ask-field" aria-hidden="true" />
+
+      <div className="ask-stage">
+        <div className="ask-glow" aria-hidden="true" />
+        <div className="ask-count" aria-hidden="true">
+          {seconds}
+        </div>
+
+        <header className="ask-hud">
+          <span className="ask-round">
+            Round {roundNumber}/{totalRounds}
+          </span>
+          <span className="ask-pips" aria-hidden="true">
+            {Array.from({ length: totalRounds }, (_, i) => {
+              const r = results[i];
+              if (i === roundNumber - 1) return <i key={i} className="now" />;
+              return <i key={i} className={r ? "played" : undefined} data-tone={r?.tier} />;
+            })}
+          </span>
+          <span className="ask-theme">{THEME_LABEL[prompt.theme]}</span>
+          <span className="ask-score">
+            <b>{score}</b> pts
+          </span>
+          <button className="btn ghost" onClick={onQuit}>
+            Quit
+          </button>
+        </header>
+
+        <div className="ask-bug" aria-hidden="true">
+          <div key={misses} className={misses ? "flinch" : "lower"}>
+            <div className="swing">
+              <div className="thread" />
+              <Bug />
+            </div>
+          </div>
+        </div>
+
+        <h2 className="prompt">{prompt.prompt}</h2>
+
+        <form ref={formRef} className="terminal" autoComplete="off" onSubmit={submit}>
+          <div className="terminal-bar" aria-hidden="true">
+            <span>~/edgecase</span>
+            <span className="terminal-clock">00:{String(seconds).padStart(2, "0")}</span>
+          </div>
+          <div className="terminal-line">
+            <span className="caret" aria-hidden="true">
+              $
+            </span>
+            <input
+              ref={inputRef}
+              className="answer-input"
+              type="text"
+              spellCheck={false}
+              autoCapitalize="none"
+              autoCorrect="off"
+              enterKeyHint="go"
+              maxLength={80}
+              placeholder="something rare"
+              aria-label="Your answer"
+              value={text}
+              onChange={e => setText(e.target.value)}
+              autoFocus
+            />
+            <button type="submit" className="btn primary">
+              Drop it <span aria-hidden="true">↓</span>
+            </button>
+          </div>
+          <div className="fuse" aria-hidden="true">
+            <i style={{ transform: `scaleX(${left / (ROUND_SECONDS * 1000)})` }} />
+          </div>
+        </form>
+
+        <p className="feedback" role="status">
+          {feedback}
+        </p>
+
+        <ul className="attempts" aria-label="Rejected answers">
+          {attempts.map(a => (
+            <li key={a}>{a}</li>
+          ))}
+        </ul>
       </div>
 
-      <div className="timer">
-        <div className={left < 6000 ? "timer-fill low" : "timer-fill"} style={{ width: `${ratio * 100}%` }} />
-        <span className="timer-text">{Math.ceil(left / 1000)}</span>
+      <div className="ask-below" data-tone="hello" aria-hidden="true">
+        <LayerArt tier="hello" />
       </div>
-
-      <h2 className="prompt">{prompt.prompt}</h2>
-
-      <form className="answer-form" autoComplete="off" onSubmit={submit}>
-        <span className="caret">$</span>
-        <input
-          ref={inputRef}
-          className="answer-input"
-          type="text"
-          spellCheck={false}
-          maxLength={80}
-          placeholder="type an answer and press Enter"
-          aria-label="Your answer"
-          value={text}
-          onChange={e => setText(e.target.value)}
-          autoFocus
-        />
-        <button type="submit" className="btn primary">
-          Submit
-        </button>
-      </form>
-
-      <p className="feedback bad" role="status">
-        {feedback}
-      </p>
-
-      <ul className="attempts" aria-label="Rejected answers">
-        {attempts.map(a => (
-          <li key={a} className="attempt">
-            {a}
-          </li>
-        ))}
-      </ul>
-
-      <button className="btn ghost small-btn" onClick={onQuit}>
-        Quit
-      </button>
     </section>
   );
 }

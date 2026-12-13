@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 import { buildIndex } from "../../shared/matcher";
 import { tierInfo } from "../../shared/tiers";
 import type { Prompt, TierKey } from "../../shared/types";
-import { depthOf, durationOf, LAYERS, pointsAt, positionAt, prefersStill } from "../game/descent";
+import { ANCHOR_PX, depthOf, durationOf, LAYERS, pointsAt, positionAt, prefersStill } from "../game/descent";
 import { createField, toneColor, type Field } from "../game/particles";
 import { shuffle, type RoundResult } from "../game/session";
 import { Bug } from "./Bug";
@@ -33,8 +33,6 @@ const PLACE: Record<TierKey, string> = {
 /** How many real answers are on show in each layer. */
 const SHOWN: Record<TierKey, number> = { hello: 4, copy: 4, junior: 4, senior: 6, root: 6, zero: 1 };
 
-/** Distance from the top of a layer to the resting bug. */
-const ANCHOR_PX = 150;
 const BUG_PX = 64;
 const CAMERA_STIFFNESS = 8;
 

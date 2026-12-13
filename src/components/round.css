@@ -1,0 +1,123 @@
+/* The question page is the first frame of the drop: same surface, same floor, bug in the same spot.
+   It stays quiet while there is time, and only gets loud in the last seconds. */
+.ask {
+  --tone: var(--accent);
+  --gutter: clamp(16px, 4vw, 56px);
+  position: fixed; inset: 0; z-index: 10; overflow: hidden auto; background: var(--bg); font-family: var(--mono);
+}
+.ask[data-theme="cyber"] { --tone: var(--cyber); }
+.ask[data-theme="software"] { --tone: var(--software); }
+.ask.low { --tone: var(--t-zero); }
+.ask-field { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: .7; }
+
+.ask-stage {
+  position: relative; min-height: var(--screen-layer); padding: calc(var(--anchor) + 92px) var(--gutter) 28px;
+  display: flex; flex-direction: column; align-items: center;
+  background: radial-gradient(var(--line) 1.5px, transparent 1.5px) 0 0 / 28px 28px;
+}
+.ask-stage > * { position: relative; }
+.ask-stage > .ask-glow {
+  position: absolute; inset: 0; background-color: var(--tone); opacity: .2; transition: background-color .6s, opacity .6s;
+  mask-image: radial-gradient(ellipse 70% 75% at 50% 0, #000, transparent);
+}
+.low .ask-stage > .ask-glow { animation: alert 1s ease-in-out infinite alternate; }
+
+/* Giant countdown behind the bug */
+.ask-stage > .ask-count {
+  position: absolute; top: 50px; left: 0; right: 0; text-align: center; pointer-events: none;
+  font-size: clamp(130px, 14.5vw, 185px); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums;
+  color: transparent; -webkit-text-stroke: 2px var(--tone); opacity: .22;
+}
+.low .ask-stage > .ask-count { opacity: .6; }
+
+.ask-stage > .ask-hud {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 2; padding: 14px var(--gutter);
+  display: flex; align-items: center; gap: 14px; font-size: 14px;
+}
+.ask-round { font-weight: 700; white-space: nowrap; }
+.ask-pips { display: flex; gap: 5px; }
+.ask-pips i { width: 14px; height: 14px; border-radius: 4px; border: 1px solid color-mix(in srgb, var(--text) 30%, transparent); background: var(--bg); }
+.ask-pips i.played { background: var(--tone); border-color: var(--tone); }
+.ask-pips i.now { border-color: var(--text); box-shadow: 0 0 10px var(--tone); }
+.ask-theme { padding: 2px 10px; border: 1px solid var(--tone); border-radius: 999px; font-size: 12px; color: var(--tone); }
+.ask-score { margin-left: auto; color: var(--muted); white-space: nowrap; }
+.ask-score b { font-size: 18px; color: var(--text); }
+.ask-hud .btn { padding: 5px 12px; font-size: 13px; background: var(--bg); }
+
+/* The bug waits for something to carry */
+.ask-stage > .ask-bug { position: absolute; top: var(--anchor); left: 50%; width: 64px; margin-left: -32px; }
+.ask .swing { color: var(--accent); }
+.ask.low .swing { color: var(--t-zero); }
+.ask .bug { filter: drop-shadow(0 0 14px currentColor); }
+.ask .thread { height: 100vh; }
+.ask .bug-legs { animation: twitch 3.2s ease-in-out infinite; }
+.ask.typing .bug-legs { animation: scuttle .3s linear infinite alternate; }
+.ask.low .bug-legs { animation: scuttle .11s linear infinite alternate; }
+.lower { animation: lower .7s cubic-bezier(.2, 1.3, .4, 1); }
+.flinch { animation: flinch .5s cubic-bezier(.3, 1.4, .5, 1); }
+
+.prompt {
+  margin: 0 0 30px; max-width: 22ch; text-align: center; text-wrap: balance;
+  font-size: clamp(28px, 4.6vw, 58px); font-weight: 800; line-height: 1.1; letter-spacing: -.03em; animation: rise .45s ease-out;
+}
+
+.terminal {
+  width: min(760px, 100%); overflow: hidden; border-radius: 12px; background: color-mix(in srgb, var(--bg) 90%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tone) 60%, var(--line)); transition: border-color .4s, box-shadow .4s;
+  box-shadow: 0 20px 70px -20px color-mix(in srgb, var(--tone) 60%, transparent);
+}
+.terminal-bar {
+  display: flex; justify-content: space-between; padding: 7px 16px; font-size: 13px; color: var(--muted);
+  background: color-mix(in srgb, var(--tone) 12%, var(--panel));
+}
+.terminal-clock { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.low .terminal-clock { color: var(--t-zero); }
+.terminal-line { display: flex; align-items: center; gap: 12px; padding: 14px 14px 14px 18px; }
+.caret { font-size: 24px; font-weight: 700; color: var(--accent); }
+.answer-input { flex: 1; min-width: 0; padding: 6px 0; border: 0; background: transparent; color: var(--text); font: 700 24px var(--mono); caret-color: var(--accent); }
+.answer-input::placeholder { color: var(--muted); font-weight: 400; opacity: .7; }
+.ask .answer-input:focus { outline: none; }
+.terminal .btn { white-space: nowrap; }
+/* Time left, right under what you are typing */
+.fuse { height: 6px; background: color-mix(in srgb, var(--text) 10%, transparent); }
+.fuse i { display: block; height: 100%; background: var(--accent); transform-origin: left; transition: transform .1s linear; }
+.low .fuse i { background: var(--t-zero); box-shadow: 0 0 18px var(--t-zero); }
+
+.feedback { min-height: 1.5em; margin: 14px 0 0; text-align: center; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--t-copy); }
+.attempts { list-style: none; margin: 10px 0 0; padding: 0; width: min(760px, 100%); display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.attempts li {
+  max-width: 100%; padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); font-size: 13px; color: var(--muted);
+  text-decoration: line-through; overflow-wrap: anywhere; animation: rise .25s ease-out;
+}
+
+/* The floor the bug is about to break, with the first layer showing underneath */
+.ask-below {
+  position: relative; height: max(64px, 100svh - var(--screen-layer)); border-top: 8px solid var(--tone); margin-top: -4px; overflow: hidden;
+  background: linear-gradient(color-mix(in srgb, var(--tone) 24%, var(--bg)), color-mix(in srgb, var(--tone) 18%, var(--bg)));
+}
+.ask-below .art { height: calc(var(--screen-layer) - 8px); }
+
+.shake { animation: shake .35s; }
+@keyframes shake { 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } }
+@keyframes alert { from { opacity: .16; } to { opacity: .42; } }
+@keyframes lower { from { transform: translateY(-260px); } }
+@keyframes flinch { 25% { transform: translateY(-34px) rotate(9deg); } 55% { transform: translateY(6px) rotate(-6deg); } }
+@keyframes rise { from { transform: translateY(16px); opacity: 0; } }
+
+@media (max-width: 640px) {
+  .ask-theme { display: none; }
+  .ask-hud { gap: 10px; }
+  .ask-pips i { width: 11px; height: 11px; border-radius: 3px; }
+  .prompt { margin-bottom: 20px; }
+  .terminal-line { padding: 10px 10px 10px 14px; gap: 8px; }
+  .answer-input, .caret { font-size: 19px; }
+  .terminal .btn { padding: 10px 12px; }
+}
+/* Short screens, such as a phone with its keyboard open: keep the question and the input in view. */
+@media (max-height: 560px) {
+  .ask-stage { padding-top: 64px; }
+  .ask-stage > .ask-bug, .ask-stage > .ask-count { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ask *, .ask *::before, .ask *::after { animation: none !important; transition: none !important; }
+}

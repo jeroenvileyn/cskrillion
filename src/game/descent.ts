@@ -6,6 +6,9 @@ import type { TierKey } from "../../shared/types";
 /** Shallowest first, the order the bug falls through them. */
 export const LAYERS = [...TIERS].reverse() as readonly ((typeof TIERS)[number] & { key: TierKey })[];
 
+/** Distance from the top of a layer to the resting bug. The question page hangs it here too, so it falls from where it was. */
+export const ANCHOR_PX = 150;
+
 const LAYER_MS = 680;
 /** 0 = constant speed, 1 = full stop in every layer. Each layer should feel like it could be the last. */
 const HESITATION = 0.92;

@@ -82,6 +82,7 @@ export function App() {
             roundNumber={round + 1}
             totalRounds={game.prompts.length}
             score={totalScore(game.results)}
+            results={game.results}
             onFinish={finishRound}
             onQuit={quit}
           />

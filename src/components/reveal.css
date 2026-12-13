@@ -1,6 +1,6 @@
 /* The reveal takes over the page: the whole viewport is a camera on the stack. */
 .dive {
-  --layer: max(620px, 82svh);
+  --layer: var(--screen-layer);
   --gutter: clamp(16px, 4vw, 56px);
   position: fixed; inset: 0; z-index: 10; overflow: hidden; background: var(--bg); cursor: pointer;
 }
