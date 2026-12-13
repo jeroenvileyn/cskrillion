@@ -30,6 +30,10 @@ Every prompt ships with a hand-made answer list sorted into tiers, roughly 5,000
 
 An answer that isn't on the list is rejected ("Not in the database").
 
+### The drop
+
+After each round a bug carrying your answer falls down the stack, one layer per tier: Hello World at the top, Zero-Day at the bottom. It slows in every layer and stops in yours. Click or press Enter to skip. With "reduce motion" on, the result shows at once. The scenery is in `src/components/Descent.tsx`, the timing in `src/game/descent.ts`.
+
 ## Run it
 
 ```
@@ -53,7 +57,7 @@ shared/          game data and logic
   matcher.ts     normalisation + typo-tolerant matching
   tiers.ts       tier names, points, emoji
 src/             React app (components/, game/session.ts)
-tests/           vitest: data integrity, matcher
+tests/           vitest: data integrity, matcher, descent
 ```
 
 ## Adding prompts or answers

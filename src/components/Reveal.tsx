@@ -1,8 +1,8 @@
-import { useMemo, useRef, useEffect } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { buildIndex } from "../../shared/matcher";
-import { tierInfo } from "../../shared/tiers";
 import type { Prompt, TierKey } from "../../shared/types";
 import { shuffle, type RoundResult } from "../game/session";
+import { Descent, ignoreHeldKey } from "./Descent";
 import { TierTag } from "./TierTag";
 
 interface Props {
@@ -19,9 +19,12 @@ const SHOWCASE: { tier: TierKey; count: number }[] = [
 ];
 
 export function Reveal({ prompt, result, isLast, onNext }: Props) {
-  const tier = tierInfo(result.tier);
   const nextRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => nextRef.current?.focus(), []);
+  const [landed, setLanded] = useState(false);
+  const onLanded = useCallback(() => setLanded(true), []);
+  useEffect(() => {
+    if (landed) nextRef.current?.focus({ preventScroll: true });
+  }, [landed]);
 
   const others = useMemo(() => {
     const { answers } = buildIndex(prompt);
@@ -34,26 +37,25 @@ export function Reveal({ prompt, result, isLast, onNext }: Props) {
   return (
     <section className="screen">
       <p className="muted">{prompt.prompt}</p>
-      <div className="reveal-card">
-        <TierTag tier={result.tier} big />
-        <div className="reveal-answer">{result.answer ?? "—"}</div>
-        <div className="reveal-points">+{result.points}</div>
-        <p className="muted">{tier.blurb}</p>
-      </div>
+      <Descent result={result} onLanded={onLanded} />
 
-      <h3>Rare answers you could have given</h3>
-      <ul className="others">
-        {others.map(row => (
-          <li key={row.tier} className="other-row">
-            <TierTag tier={row.tier} />
-            <span className="other-answers">{row.names.join(", ")}</span>
-          </li>
-        ))}
-      </ul>
+      {landed && (
+        <div className="aftermath">
+          <h3>Rare answers you could have given</h3>
+          <ul className="others">
+            {others.map(row => (
+              <li key={row.tier} className="other-row">
+                <TierTag tier={row.tier} />
+                <span className="other-answers">{row.names.join(", ")}</span>
+              </li>
+            ))}
+          </ul>
 
-      <button ref={nextRef} className="btn primary" onClick={onNext}>
-        {isLast ? "See results" : "Next round"}
-      </button>
+          <button ref={nextRef} className="btn primary" onClick={onNext} onKeyDown={ignoreHeldKey}>
+            {isLast ? "See results" : "Next round"}
+          </button>
+        </div>
+      )}
     </section>
   );
 }
