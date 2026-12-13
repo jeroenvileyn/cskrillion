@@ -83,7 +83,15 @@ export function App() {
           />
         )}
         {screen === "reveal" && game && prompt && result && (
-          <Reveal prompt={prompt} result={result} isLast={round + 1 >= game.prompts.length} onNext={next} />
+          <Reveal
+            prompt={prompt}
+            result={result}
+            roundNumber={round + 1}
+            totalRounds={game.prompts.length}
+            score={totalScore(game.results)}
+            isLast={round + 1 >= game.prompts.length}
+            onNext={next}
+          />
         )}
         {screen === "results" && game && <Results game={game} onHome={() => setScreen("home")} />}
       </main>

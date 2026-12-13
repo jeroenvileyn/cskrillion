@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TIERS } from "../shared/tiers";
-import { depthOf, LAYERS, pointsAt, positionAt } from "../src/game/descent";
+import { depthOf, durationOf, LAYERS, pointsAt, positionAt } from "../src/game/descent";
 
 describe("descent", () => {
   it("sinks deeper for rarer tiers and stays at the surface on a timeout", () => {
@@ -10,14 +10,18 @@ describe("descent", () => {
 
   it("only ever moves down, and stops exactly on the target layer", () => {
     let last = 0;
-    for (let ms = 0; ms <= 5000; ms += 16) {
+    for (let ms = 0; ms <= durationOf(6) + 100; ms += 16) {
       const p = positionAt(ms, 6);
       expect(p).toBeGreaterThanOrEqual(last);
       last = p;
     }
     expect(last).toBe(6);
     expect(positionAt(60_000, 2)).toBe(2);
-    expect(positionAt(0, 0)).toBe(0);
+  });
+
+  it("yanks a timeout back to the surface without reaching a layer", () => {
+    for (let ms = 0; ms <= durationOf(0); ms += 16) expect(positionAt(ms, 0)).toBeLessThan(0.5);
+    expect(positionAt(durationOf(0), 0)).toBe(0);
   });
 
   it("lands on the score of the tier", () => {

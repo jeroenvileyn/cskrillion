@@ -32,7 +32,11 @@ An answer that isn't on the list is rejected ("Not in the database").
 
 ### The drop
 
-After each round a bug carrying your answer falls down the stack, one layer per tier: Hello World at the top, Zero-Day at the bottom. It slows in every layer and stops in yours. Click or press Enter to skip. With "reduce motion" on, the result shows at once. The scenery is in `src/components/Descent.tsx`, the timing in `src/game/descent.ts`.
+After each round the page becomes the stack, one full-height layer per tier, with Hello World at the top and Zero-Day at the bottom. A bug carrying your answer breaks through the floors, slows in every layer and stops in yours. Real answers to the prompt sit in the layer they belong to, and after landing you can scroll (or "Dig deeper") to see what was below. Click or press Enter to skip. With "reduce motion" on, the result shows at once.
+
+The results page opens with a drop log: one thread per round, hanging at the depth it reached.
+
+Timing lives in `src/game/descent.ts`, the layer backdrops in `src/components/LayerArt.tsx`, and the number of answers shown per layer in `src/components/Reveal.tsx`.
 
 ## Run it
 
