@@ -3,11 +3,12 @@ import { buildIndex } from "../../shared/matcher";
 import { tierInfo } from "../../shared/tiers";
 import type { Prompt, TierKey } from "../../shared/types";
 import { depthOf, durationOf, LAYERS, pointsAt, positionAt, prefersStill } from "../game/descent";
-import { createField, type Field } from "../game/particles";
+import { createField, toneColor, type Field } from "../game/particles";
 import { shuffle, type RoundResult } from "../game/session";
 import { Bug } from "./Bug";
 import { LayerArt } from "./LayerArt";
 import { TierTag } from "./TierTag";
+import "./stack.css";
 import "./reveal.css";
 
 interface Props {
@@ -41,8 +42,6 @@ const CAMERA_STIFFNESS = 8;
 const ignoreHeldKey = (e: KeyboardEvent) => {
   if (e.repeat) e.preventDefault();
 };
-
-const toneColor = (tone: string) => getComputedStyle(document.documentElement).getPropertyValue(`--t-${tone}`).trim();
 
 export function Reveal({ prompt, result, roundNumber, totalRounds, score, isLast, onNext }: Props) {
   const tier = tierInfo(result.tier);
@@ -181,7 +180,7 @@ export function Reveal({ prompt, result, roundNumber, totalRounds, score, isLast
 
           {layers.map((layer, i) => {
             const level = i + 1;
-            const state = level === depth ? "home" : level < depth ? "passed" : "deeper";
+            const state = level === depth ? "target" : level < depth ? "passed" : "deeper";
             return (
               <section
                 key={layer.key}

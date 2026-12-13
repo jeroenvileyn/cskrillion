@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Home } from "./components/Home";
 import { Results } from "./components/Results";
 import { Reveal } from "./components/Reveal";
@@ -11,6 +11,10 @@ export function App() {
   const [screen, setScreen] = useState<Screen>("home");
   const [game, setGame] = useState<GameState | null>(null);
   const [round, setRound] = useState(0);
+
+  useEffect(() => {
+    window.scrollTo(0, 0); // braces matter: newer browsers return a promise, which React would take for a cleanup
+  }, [screen]);
 
   const update = (next: GameState) => {
     saveDaily(next);

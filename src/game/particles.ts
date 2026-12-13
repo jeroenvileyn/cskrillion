@@ -13,6 +13,9 @@ export interface Field {
   destroy(): void;
 }
 
+/** The current value of a tier colour, for drawing on the canvas. */
+export const toneColor = (tone: string) => getComputedStyle(document.documentElement).getPropertyValue(`--t-${tone}`).trim();
+
 export function createField(canvas: HTMLCanvasElement): Field {
   const ctx = canvas.getContext("2d")!;
   let width = 0, height = 0, color = "#7d8da1", moved = 0, speed = 0, last = performance.now();

@@ -4,6 +4,8 @@ Rare-answer trivia for hackers and engineers. Each game has 7 prompts with 25 se
 
 Pick a mode: **Cybersecurity**, **Software Engineering**, or **Combined** (themes alternate). Each day's daily is the same for everyone. Practice mode picks prompts at random.
 
+The home page is the surface of the same stack the answers fall through: scroll down and the bug drops through every tier. The typed example uses a prompt that is not in the game, so it never spoils a round.
+
 Built with React, TypeScript and Vite. It's a fully static site: no server, no API keys, nothing that costs money to run.
 
 ## Scoring
@@ -36,7 +38,7 @@ After each round the page becomes the stack, one full-height layer per tier, wit
 
 The results page opens with a drop log: one thread per round, hanging at the depth it reached.
 
-Timing lives in `src/game/descent.ts`, the layer backdrops in `src/components/LayerArt.tsx`, and the number of answers shown per layer in `src/components/Reveal.tsx`.
+Layers, floors and the bug share `src/components/stack.css` between the home page and the drop. Timing lives in `src/game/descent.ts`, the layer backdrops in `src/components/LayerArt.tsx`, and the number of answers shown per layer in `src/components/Reveal.tsx`.
 
 ## Run it
 
