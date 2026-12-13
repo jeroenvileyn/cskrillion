@@ -2,7 +2,9 @@ import { useMemo, useRef, useEffect } from "react";
 import { buildIndex } from "../../shared/matcher";
 import { tierInfo } from "../../shared/tiers";
 import type { Prompt, TierKey } from "../../shared/types";
-import { shuffle, type RoundResult } from "../game/session";
+import { shuffle } from "../../shared/daily";
+import type { RoundResult } from "../game/session";
+import { Confetti, CountUp } from "./Effects";
 import { TierTag } from "./TierTag";
 
 interface Props {
@@ -34,10 +36,14 @@ export function Reveal({ prompt, result, isLast, onNext }: Props) {
   return (
     <section className="screen">
       <p className="muted">{prompt.prompt}</p>
-      <div className="reveal-card">
+      {result.tier === "zero" && <Confetti />}
+      <div className="reveal-card" data-tier={result.tier}>
+        {result.tier === "zero" && <div className="zero-banner">ZERO-DAY!</div>}
         <TierTag tier={result.tier} big />
         <div className="reveal-answer">{result.answer ?? "—"}</div>
-        <div className="reveal-points">+{result.points}</div>
+        <div className="reveal-points">
+          +<CountUp value={result.points} />
+        </div>
         <p className="muted">{tier.blurb}</p>
       </div>
 
