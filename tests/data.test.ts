@@ -1,8 +1,8 @@
 // Checks the curated prompt data (replaces the old tools/validate.js).
 import { describe, expect, it } from "vitest";
-import { buildIndex, match } from "../shared/matcher";
-import { PROMPTS } from "../shared/prompts";
-import { TIER_KEYS } from "../shared/tiers";
+import { buildIndex, match } from "../shared/edge-case/matcher";
+import { PROMPTS } from "../shared/edge-case/prompts";
+import { TIER_KEYS } from "../shared/edge-case/tiers";
 
 describe("curated prompt data", () => {
   it("has unique prompt ids", () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { TIERS } from "../shared/tiers";
-import { depthOf, durationOf, LAYERS, pointsAt, positionAt } from "../src/game/descent";
+import { TIERS } from "../shared/edge-case/tiers";
+import { depthOf, durationOf, LAYERS, pointsAt, positionAt } from "../apps/edge-case/src/game/descent";
 
 describe("descent", () => {
   it("sinks deeper for rarer tiers and stays at the surface on a timeout", () => {
