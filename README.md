@@ -27,7 +27,7 @@ Modes: **Cybersecurity**, **Software Engineering**, or **Combined** (themes alte
 | Hello World (the obvious answer) | 10 |
 | Timeout | 0 |
 
-Every prompt ships with a hand-made answer list sorted into tiers, roughly 5,000 answers across 31 prompts. Matching runs in the browser:
+Every prompt ships with a hand-made answer list sorted into tiers, roughly 10,000 answers across 134 prompts (67 per theme). Matching runs in the browser:
 
 - Case, accents and punctuation are ignored, and so is filler like "the", or a prompt's `strip` words ("sort" in "bubble sort", "Amazon" in "Amazon S3").
 - Aliases count: "JS", "XSS", "postgres", "k8s".
@@ -101,7 +101,7 @@ tests/                 vitest: Edge Case data, matcher and descent, Spot the Bug
 
 ## Adding content
 
-**Edge Case prompts or answers:** add entries to `shared/edge-case/prompts/cyber.ts` or `software.ts`. Each answer is written as `"Display name|alias|alias"`. The optional `strip` list names filler words to ignore.
+**Edge Case prompts or answers:** add entries to the files in `shared/edge-case/prompts/` (`cyber*.ts` and `software*.ts`; a new file also needs adding to `prompts/index.ts`). Each answer is written as `"Display name|alias|alias"`. The optional `strip` list names filler words to ignore.
 
 **Spot the Bug snippets:** add to `shared/spot-the-bug/snippets/security.ts` or `logic.ts`. `bug` is text that appears on the buggy line and on no other line (a list when several lines count). Security bugs need a `cwe`.
 

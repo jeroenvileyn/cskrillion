@@ -1,5 +1,5 @@
-// Edge Case daily selection, shared by the browser and the scoreboard API so both pick the same prompts.
-import { puzzleNumber as dayNumber, seeded, shuffle } from "../daily";
+// Edge Case daily selection: which prompts each mode plays on a given day.
+import { cyclePick, daysBetween, puzzleNumber as dayNumber, shuffle } from "../daily";
 import { GAMES } from "../games";
 import { PROMPTS } from "./prompts";
 import type { Prompt, Theme } from "./types";
@@ -28,19 +28,30 @@ export function puzzleNumber(day?: string): number {
 }
 
 /** Combined mode alternates themes, starting with cyber: C S C S C S C. */
-export function pickPrompts(mode: Mode, rand: () => number): Prompt[] {
-  const themes = MODES[mode].themes;
-  const pools = new Map(themes.map(t => [t, shuffle(PROMPTS.filter(p => p.theme === t), rand)]));
+function interleave(byTheme: Prompt[][]): Prompt[] {
   const picked: Prompt[] = [];
-  for (let i = 0; picked.length < ROUNDS; i++) {
-    const next = pools.get(themes[i % themes.length]!)!.shift();
+  for (let i = 0; picked.length < ROUNDS && byTheme.some(list => list.length); i++) {
+    const next = byTheme[i % byTheme.length]!.shift();
     if (next) picked.push(next);
-    if (themes.every(t => pools.get(t)!.length === 0)) break;
   }
   return picked;
 }
 
-/** The prompts of a given day's daily. */
+/** A random set of prompts, for practice games. */
+export function pickPrompts(mode: Mode, rand: () => number): Prompt[] {
+  const themes = MODES[mode].themes;
+  return interleave(themes.map(t => shuffle(PROMPTS.filter(p => p.theme === t), rand)));
+}
+
+/**
+ * The prompts of a given day's daily. Each mode walks through its theme pools so that no prompt
+ * comes back until every prompt of that theme has had its turn.
+ */
 export function dailyPrompts(mode: Mode, day: string): Prompt[] {
-  return pickPrompts(mode, seeded(`${day}|${mode}`));
+  const index = Math.max(0, daysBetween(GAMES["edge-case"].launchDay, day));
+  const pool = (theme: Theme) => PROMPTS.filter(p => p.theme === theme);
+  if (mode !== "combined") return cyclePick(pool(mode), ROUNDS, index, mode);
+  const cyber = cyclePick(pool("cyber"), Math.ceil(ROUNDS / 2), index, "combined-cyber");
+  const software = cyclePick(pool("software"), Math.floor(ROUNDS / 2), index, "combined-software");
+  return interleave([cyber, software]);
 }
