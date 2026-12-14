@@ -35,6 +35,18 @@ Every prompt ships with a hand-made answer list sorted into tiers, roughly 5,000
 
 An answer that isn't on the list is rejected ("Not in the database"). Wrong answers carry no penalty.
 
+### The drop
+
+The home page is the surface of the same stack the answers fall through: scroll down and the bug drops through every tier. The typed example uses a prompt that is not in the game, so it never spoils a round.
+
+The question page is the first frame of the drop: same floor, bug in the same spot (`ANCHOR_PX` and `--screen-layer` are shared), so a submitted answer falls from where it hung.
+
+After each round the page becomes the stack, one full-height layer per tier, with Hello World at the top and Zero-Day at the bottom. A bug carrying your answer breaks through the floors, slows in every layer and stops in yours. Real answers to the prompt sit in the layer they belong to, and after landing you can scroll (or "Dig deeper") to see what was below. Click or press Enter to skip. With "reduce motion" on, the result shows at once.
+
+The results page opens with a drop log: one thread per round, hanging at the depth it reached.
+
+Layers, floors and the bug share `apps/edge-case/src/components/stack.css` between the home page and the drop. Timing lives in `apps/edge-case/src/game/descent.ts`, the layer backdrops in `apps/edge-case/src/components/LayerArt.tsx`, and the number of answers shown per layer in `apps/edge-case/src/components/Reveal.tsx`.
+
 ## Spot the Bug
 
 Modes: **Security** (injection, overflows, broken auth, crypto mistakes; each with its CWE), **Logic** (off-by-ones, async traps, floating point, language gotchas), or **Mixed** (three security, two logic).
@@ -123,10 +135,10 @@ npx wrangler d1 execute games --remote --command "SELECT p.nickname, s.points, s
 ```
 apps/
   index.html, hub/     the games hub (site root)
-  edge-case/           Edge Case: index.html + src/ (React)
+  edge-case/           Edge Case: index.html + src/ (React; game/descent.ts drives the drop animation)
   spot-the-bug/        Spot the Bug: index.html + src/ (React)
 core/                  browser code shared by every game: profile (nickname, streaks), API client,
-                       Leaderboard, Nickname, effects, base styles
+                       Leaderboard, Nickname, effects, styles.css (every page), kit.css (Spot the Bug, hub)
 shared/                logic used by the browser *and* the Worker
   games.ts             the list of games, their modes and launch days
   daily.ts             dates and seeded randomness
@@ -135,7 +147,7 @@ shared/                logic used by the browser *and* the Worker
   edge-case/           prompts, matcher, tiers, daily selection, scoring
   spot-the-bug/        snippets (security.ts, logic.ts), daily selection, scoring
 worker/                scoreboard API: app.ts (routes), index.ts (Worker entry), schema.sql
-tests/                 vitest: Edge Case data and matcher, Spot the Bug snippets, scoreboard API (on node:sqlite)
+tests/                 vitest: Edge Case data, matcher and descent, Spot the Bug snippets, scoreboard API (on node:sqlite)
 ```
 
 ## Adding content

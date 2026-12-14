@@ -1,0 +1,75 @@
+/* Banner: full-bleed, the score on top and every drop of the game below it. */
+.banner {
+  position: relative; margin: -32px calc(50% - 50vw) 0; overflow: hidden; font-family: var(--mono);
+  background: radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--tone) 26%, transparent), transparent 65%), var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.banner-head {
+  max-width: 1080px; margin: 0 auto; padding: 36px 20px 30px;
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px 40px;
+}
+.banner-head p { margin: 0; }
+.banner-score { font-weight: 800; font-size: clamp(84px, 15vw, 168px); line-height: .95; letter-spacing: -.05em; color: var(--text); text-shadow: 0 0 50px var(--tone); }
+.banner-score small { font-size: 22px; font-weight: 600; letter-spacing: 0; color: var(--muted); text-shadow: none; margin-left: 14px; }
+.banner-rank { font-size: clamp(20px, 3vw, 28px); font-weight: 700; color: var(--tone); }
+.banner-side { display: grid; gap: 16px; }
+.banner-best > span:first-child { display: block; font-size: 13px; color: var(--muted); }
+.banner-best b { font-size: 18px; margin-right: 8px; overflow-wrap: anywhere; }
+
+/* One band per layer, one thread per round. Row 0 is the surface, where timeouts stay. */
+.log { --row: 62px; position: relative; height: calc(var(--row) * 7); }
+.log-band {
+  height: var(--row); padding: 6px 20px; font-size: 12px; font-weight: 700; color: var(--tone);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 24%, var(--bg)), color-mix(in srgb, var(--tone) 8%, var(--bg)));
+  border-top: 1px solid color-mix(in srgb, var(--tone) 45%, transparent);
+}
+.log-drops { position: absolute; inset: 0 60px 0 120px; max-width: 1000px; margin: 0 auto; display: flex; }
+.log-drop { flex: 1; min-width: 0; position: relative; color: var(--tone); }
+.log-thread {
+  position: absolute; top: 0; left: 50%; width: 2px; margin-left: -1px; height: calc(var(--row) * (var(--depth) + .5) - 14px);
+  background: currentColor; opacity: .8; transform-origin: top; animation: unspool .9s cubic-bezier(.3, 0, .3, 1) calc(var(--i) * .16s) backwards;
+}
+.log-bug {
+  position: absolute; top: calc(var(--row) * (var(--depth) + .5) - 21px); left: 0; right: 0; text-align: center;
+  animation: sink .9s cubic-bezier(.3, 0, .3, 1) calc(var(--i) * .16s) backwards;
+}
+.log-bug .bug { width: 42px; height: 42px; margin: 0 auto; filter: drop-shadow(0 0 8px var(--tone)); transform: rotate(180deg); animation: none; }
+.log-label { position: absolute; top: 3px; left: calc(50% + 26px); right: -38px; text-align: left; line-height: 1.25; text-shadow: 0 0 5px var(--bg), 0 0 5px var(--bg), 0 0 5px var(--bg); }
+.log-label b { display: block; font-size: 15px; }
+.log-label span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--text); }
+
+.banner-actions { max-width: 1080px; margin: 0 auto; padding: 18px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.banner-actions .squares { margin-right: auto; font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; font-size: 20px; letter-spacing: 3px; }
+
+/* Round by round */
+.rounds { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.round-row {
+  display: grid; grid-template-columns: 26px 1fr auto; gap: 2px 14px; padding: 14px 16px;
+  background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--tone); border-radius: 8px;
+}
+.round-row > * { min-width: 0; }
+.round-no { font: 700 14px/1.7 var(--mono); color: var(--muted); grid-row: span 3; }
+.round-prompt { font-size: 14px; color: var(--muted); }
+.round-answer { grid-column: 2; font: 700 18px/1.4 var(--mono); overflow-wrap: anywhere; }
+.round-missed { grid-column: 2; font-size: 14px; color: var(--muted); }
+.round-missed b { color: var(--t-zero); font-family: var(--mono); }
+.round-points { grid-column: 3; grid-row: 1 / span 3; text-align: right; font: 700 22px var(--mono); color: var(--tone); }
+.round-points .tier-tag { display: block; margin-top: 6px; }
+.share { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; font: 15px var(--mono); white-space: pre-wrap; }
+
+@keyframes unspool { from { transform: scaleY(0); } }
+@keyframes sink { from { top: -40px; } }
+
+@media (max-width: 640px) {
+  .log { --row: 54px; }
+  .log-band { padding: 3px 10px; font-size: 10px; opacity: .95; }
+  .log-drops { inset: 0 4px 0 80px; }
+  .log-bug { margin-top: 5px; }
+  .log-bug .bug { width: 26px; height: 26px; }
+  .log-label { position: static; margin-top: -2px; text-align: center; }
+  .log-label b { font-size: 11px; }
+  .log-label span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .banner * { animation: none !important; }
+}

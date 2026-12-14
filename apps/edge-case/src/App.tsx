@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Home } from "./components/Home";
 import { ArcadeLink } from "@core/components/ArcadeLink";
 import { Leaderboard } from "@core/components/Leaderboard";
@@ -22,6 +22,10 @@ export function App() {
   const [askedThisVisit, setAsked] = useState(false);
   const [boardMode, setBoardMode] = useState<Mode>("cyber");
   const [boardBack, setBoardBack] = useState<Screen>("home");
+
+  useEffect(() => {
+    window.scrollTo(0, 0); // braces matter: newer browsers return a promise, which React would take for a cleanup
+  }, [screen]);
 
   const update = (next: GameState) => {
     saveDaily(next);
@@ -144,12 +148,21 @@ export function App() {
             roundNumber={round + 1}
             totalRounds={game.prompts.length}
             score={totalScore(game.results)}
+            results={game.results}
             onFinish={finishRound}
             onQuit={quit}
           />
         )}
         {screen === "reveal" && game && prompt && result && (
-          <Reveal prompt={prompt} result={result} isLast={round + 1 >= game.prompts.length} onNext={next} />
+          <Reveal
+            prompt={prompt}
+            result={result}
+            roundNumber={round + 1}
+            totalRounds={game.prompts.length}
+            score={totalScore(game.results)}
+            isLast={round + 1 >= game.prompts.length}
+            onNext={next}
+          />
         )}
         {screen === "results" && game && (
           <Results
