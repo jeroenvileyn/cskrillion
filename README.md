@@ -7,7 +7,7 @@ Short daily games about cybersecurity and software engineering, with one shared 
 | **Edge Case** | Name the rarest answer you can think of for a prompt. The obvious answer barely scores. | 7 × 25 s | 700 |
 | **Spot the Bug** | Read a short snippet and tap the line with the bug, in as few tries as you can. | 5 × 60 s | 500 |
 
-- **Hub page** at the site root: one card per game, today's results, and a streak that counts any game played.
+- **Hub page** at the site root, in the same look as the games: a card per game in a grid that wraps to any number of games (one to four columns by screen width), today's results per mode, a "played today" strip with one pip per game, and a streak that counts any game played. Filters (All / To play / Played today) appear once there are four or more games.
 - **Shareable results** as coloured squares.
 - **Stats and history** stay in the player's browser (localStorage). There is no backend: no accounts, no scoreboard (for now).
 
@@ -90,7 +90,7 @@ apps/
   edge-case/           Edge Case: index.html + src/ (React; game/descent.ts drives the drop animation)
   spot-the-bug/        Spot the Bug: index.html + src/ (React)
 core/                  browser code shared by every game: profile (history, streaks), the Bug mascot,
-                       particles (canvas effects), effects, styles.css (every page), kit.css (hub)
+                       particles (canvas effects), effects, styles.css (every page)
 shared/                game logic without React (also what the tests import)
   games.ts             the list of games, their modes and launch days
   daily.ts             dates and seeded randomness
@@ -117,7 +117,7 @@ Adding or removing prompts or snippets changes which ones the dailies pick, so a
 
 ## Adding a game
 
-1. Add it to `shared/games.ts` (id, title, modes, launch day, max score).
+1. Add it to `shared/games.ts`: id, title, tagline, modes, launch day, max score, and its look on the hub (`format`, `tone`, `logo`, `art`). That's all the hub needs; it has no per-game code.
 2. Put its logic in `shared/<game>/`.
 3. Add `apps/<game>/index.html` + `src/`, and the page to `build.rollupOptions.input` in [vite.config.ts](vite.config.ts).
 4. Call `recordDaily` from `@core/profile` when a daily is finished; the hub and the shared streak pick it up from there and from `shared/games.ts`. For the shared look, reuse `@core/components/Bug` and `@core/particles`.

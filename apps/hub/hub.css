@@ -1,22 +1,124 @@
-.hub h1 { font-size: 32px; }
-.game-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 28px; }
-.game-card {
-  display: flex; flex-direction: column; gap: 10px; padding: 20px;
-  background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
-  color: var(--text); text-decoration: none; border-top: 3px solid var(--accent);
-  transition: transform .15s ease, border-color .15s ease;
+/* The hub: same surface as the games (dot grid, glow, the bug on its thread), then a grid of
+   game cards that wraps to any number of games. Each card takes its colour from --tone. */
+.hub { --gutter: clamp(18px, 6vw, 96px); --pad: clamp(16px, 4vw, 48px); position: relative; min-height: 100svh; overflow: clip; font-family: var(--mono); }
+.hub > :not(.hub-field) { position: relative; z-index: 2; }
+.hub-field { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+
+/* Hero */
+.hub-hero { padding: 150px var(--gutter) 40px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.hub-hero > * { position: relative; z-index: 2; }
+.hub-hero > .hub-grid, .hub-hero > .hub-glow { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.hub-grid {
+  background: radial-gradient(var(--line) 1.5px, transparent 1.5px) 0 0 / 28px 28px;
+  mask-image: linear-gradient(#000, transparent 95%); animation: hub-drift 6s linear infinite;
 }
-.game-card[data-game="edge-case"] { border-top-color: var(--cyber); }
-.game-card[data-game="spot-the-bug"] { border-top-color: var(--software); }
-.game-card:hover { transform: translateY(-2px); border-color: var(--muted); }
-.game-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.game-logo { font: 700 22px var(--mono); }
-.game-tagline { color: var(--muted); }
-.game-today { display: flex; flex-direction: column; gap: 4px; min-height: 1.5em; }
-.today-row strong { color: var(--accent); font-family: var(--mono); }
-.game-play { align-self: flex-start; margin-top: auto; }
-.hub-foot { margin-top: 28px; }
+.hub-glow { background-color: var(--tone); opacity: .26; transition: background-color .5s; mask-image: radial-gradient(ellipse 60% 70% at 50% 0, #000, transparent); }
+
+.hub-hero > .hub-hang { position: absolute; top: 0; left: 50%; width: 64px; margin-left: -32px; z-index: 3; }
+.hub-hang > div { transform: translateY(54px); }
+.hub-hang .swing { cursor: pointer; }
+.hub-hang .bug-legs { animation: twitch 3.2s ease-in-out infinite; }
+.hub-poked { animation: hub-yank 1.3s cubic-bezier(.3, 0, .3, 1); }
+
+.hub-hero h1 { margin: 0; max-width: 16ch; font-size: clamp(40px, 7vw, 96px); line-height: 1.02; letter-spacing: -.05em; font-weight: 800; text-wrap: balance; }
+.hub-hero h1 em { position: relative; display: inline-block; font-style: normal; color: var(--tone); text-shadow: 0 0 46px var(--tone); transition: color .4s, text-shadow .4s; }
+.hub-hero h1 em::before, .hub-hero h1 em::after { content: attr(data-text) / ""; position: absolute; inset: 0; opacity: 0; text-shadow: none; }
+.hub-hero h1 em::before { color: var(--t-zero); animation: hub-tear 5.5s steps(1) infinite; }
+.hub-hero h1 em::after { color: var(--t-senior); animation: hub-tear 5.5s steps(1) infinite reverse; }
+.hub-hero h1 em + em::before, .hub-hero h1 em + em::after { animation-delay: -2.7s; }
+.hub-lead { max-width: 60ch; margin: 20px 0 0; text-wrap: balance; font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; color: color-mix(in srgb, var(--text) 78%, transparent); }
+.hub-lead b { color: var(--text); }
+
+/* Today: one pip per game, so it grows with the arcade */
+.hub-today {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 22px; margin-top: 28px; padding: 12px 20px;
+  border: 1px solid color-mix(in srgb, var(--tone) 45%, var(--line)); border-radius: 999px; font-size: 14px;
+  background: color-mix(in srgb, var(--bg) 85%, transparent); transition: border-color .4s;
+}
+.hub-today-count b { font-size: 18px; color: var(--text); }
+.hub-today-pips { display: flex; flex-wrap: wrap; gap: 5px; max-width: 260px; }
+.hub-today-pips i { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--tone); background: var(--bg); }
+.hub-today-pips i.done { background: var(--tone); box-shadow: 0 0 8px var(--tone); }
+.hub-today-next { color: var(--muted); }
+
+/* The games */
+.hub-games { max-width: 1440px; margin: 0 auto; padding: 24px var(--pad) 40px; }
+.hub-games-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.hub-games-head h2 { margin: 0; font-size: 20px; }
+.hub-games-head h2 span { margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: 13px; color: var(--muted); border: 1px solid var(--line); vertical-align: 2px; }
+.hub-filters { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); }
+.hub-filters button { padding: 5px 12px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: 600 13px var(--mono); cursor: pointer; }
+.hub-filters button.on { background: var(--panel); color: var(--text); }
+.hub-filters button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Wraps to as many columns as fit. A few games fill the row; many games keep cards readable. */
+.hub-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 18px; }
+.game-card {
+  position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 10px; min-height: 300px; padding: 22px;
+  border-radius: 14px; color: var(--text); text-decoration: none;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--tone) 22%, var(--bg)), color-mix(in srgb, var(--tone) 5%, var(--bg)) 70%);
+  border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent); transition: transform .25s, box-shadow .25s, border-color .25s;
+}
+.game-card > :not(.game-art) { position: relative; }
+.game-card:hover, .game-card:focus-visible { transform: translateY(-6px); border-color: var(--tone); box-shadow: 0 18px 50px -12px color-mix(in srgb, var(--tone) 55%, transparent); }
+.game-card:focus-visible { outline: 2px solid var(--tone); outline-offset: 3px; }
+.game-art { position: absolute; inset: 0; padding: 16px 0; display: flex; flex-direction: column; justify-content: space-around; color: var(--tone); opacity: .1; pointer-events: none; transition: opacity .3s; }
+.game-art code { white-space: nowrap; font: 13px var(--mono); transform: translateX(calc(-20px + var(--i) * 22px)); }
+.game-card:hover .game-art { opacity: .26; }
+
+.game-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.game-logo { font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
+.game-logo-accent { color: var(--tone); text-shadow: 0 0 24px color-mix(in srgb, var(--tone) 60%, transparent); }
+.game-day { padding: 1px 8px; border: 1px solid var(--tone); border-radius: 999px; font-size: 12px; color: var(--tone); white-space: nowrap; }
+.game-tagline { font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: color-mix(in srgb, var(--text) 82%, transparent); }
+.game-format { font-size: 12px; color: var(--muted); }
+
+.game-modes { display: grid; gap: 4px; margin-top: 4px; }
+.game-mode { display: flex; align-items: center; gap: 10px; padding: 5px 10px; border-radius: 6px; font-size: 13px; background: color-mix(in srgb, var(--bg) 70%, transparent); }
+.game-mode-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.game-mode.done .game-mode-name { color: var(--text); }
+.game-mode-squares { font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; font-size: 11px; letter-spacing: 1px; white-space: nowrap; }
+.game-mode b { min-width: 3ch; text-align: right; color: var(--tone); }
+.game-mode-todo { font-size: 12px; color: color-mix(in srgb, var(--muted) 70%, transparent); }
+
+.game-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 8px; }
+.game-best { font-size: 12px; color: var(--muted); }
+.game-play {
+  padding: 9px 16px; border-radius: 8px; font-size: 14px; font-weight: 700; white-space: nowrap;
+  background: var(--tone); color: #0b0f14; transition: transform .2s;
+}
+.game-card.played .game-play { background: var(--bg); color: var(--text); border: 1px solid var(--tone); }
+.game-card:hover .game-play { transform: translateX(3px); }
+
+.hub-soon {
+  min-height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  border: 2px dashed var(--line); border-radius: 14px; color: var(--muted); font-size: 14px;
+}
+.hub-soon-mark { font-size: 34px; line-height: 1; color: var(--line); }
+.hub-empty { grid-column: 1 / -1; margin: 12px 0; color: var(--muted); }
+
+/* Stats */
+.hub-stats { max-width: 1440px; margin: 0 auto; padding: 0 var(--pad) 56px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.hub-stat { display: flex; flex-direction: column; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--panel) 85%, transparent); }
+.hub-stat b { font-size: 26px; }
+.hub-stat span { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+
+@keyframes hub-drift { to { background-position: 0 -28px; } }
+@keyframes hub-yank { 0% { transform: none; } 18% { transform: translateY(14px); } 45%, 55% { transform: translateY(-60vh); } 85% { transform: translateY(12px); } }
+@keyframes hub-tear {
+  0%, 100% { opacity: 0; }
+  88% { opacity: .85; transform: translate(-7px, 2px); clip-path: inset(12% 0 58% 0); }
+  91% { opacity: .85; transform: translate(8px, -2px); clip-path: inset(55% 0 14% 0); }
+  94% { opacity: .85; transform: translate(-4px, 0); clip-path: inset(34% 0 40% 0); }
+  96% { opacity: 0; }
+}
+
+@media (max-width: 640px) {
+  .hub-hero { padding-top: 136px; }
+  .hub-today { border-radius: 14px; gap: 8px 16px; }
+  .game-card, .hub-soon { min-height: 0; }
+  .hub-soon { padding: 26px; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .game-card { transition: none; }
-  .game-card:hover { transform: none; }
+  .hub *, .hub *::before, .hub *::after { animation: none !important; transition: none !important; }
 }
