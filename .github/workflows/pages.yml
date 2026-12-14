@@ -1,0 +1,59 @@
+# Builds the games hub and every game and publishes them to GitHub Pages on every push to main.
+# One-time setup: repo Settings → Pages → Source: "GitHub Actions",
+# and Settings → Secrets and variables → Actions → Variables → VITE_API_URL (the scoreboard Worker URL).
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # Optional: with this secret set, the scoreboard Worker is redeployed together with the site,
+      # so both always score against the same prompts and snippets.
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+        env:
+          # Served from https://<your-domain>/<repo-name>/ unless the VITE_BASE variable says otherwise.
+          VITE_BASE: ${{ vars.VITE_BASE || format('/{0}/', github.event.repository.name) }}
+          # Leave unset to publish without a scoreboard.
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+      - name: Deploy scoreboard API
+        if: env.CF_TOKEN != ''
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

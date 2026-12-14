@@ -1,0 +1,23 @@
+.hub h1 { font-size: 32px; }
+.game-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 28px; }
+.game-card {
+  display: flex; flex-direction: column; gap: 10px; padding: 20px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+  color: var(--text); text-decoration: none; border-top: 3px solid var(--accent);
+  transition: transform .15s ease, border-color .15s ease;
+}
+.game-card[data-game="edge-case"] { border-top-color: var(--cyber); }
+.game-card[data-game="spot-the-bug"] { border-top-color: var(--software); }
+.game-card:hover { transform: translateY(-2px); border-color: var(--muted); }
+.game-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.game-logo { font: 700 22px var(--mono); }
+.game-tagline { color: var(--muted); }
+.game-today { display: flex; flex-direction: column; gap: 4px; min-height: 1.5em; }
+.today-row strong { color: var(--accent); font-family: var(--mono); }
+.game-play { align-self: flex-start; margin-top: auto; }
+.nick-chip.static { cursor: default; }
+.hub-foot { margin-top: 28px; }
+@media (prefers-reduced-motion: reduce) {
+  .game-card { transition: none; }
+  .game-card:hover { transform: none; }
+}
