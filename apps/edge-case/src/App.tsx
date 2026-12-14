@@ -1,27 +1,18 @@
 import { useCallback, useEffect, useState } from "react";
 import { Home } from "./components/Home";
 import { ArcadeLink } from "@core/components/ArcadeLink";
-import { Leaderboard } from "@core/components/Leaderboard";
-import { Nickname } from "@core/components/Nickname";
 import { Results } from "./components/Results";
 import { Reveal } from "./components/Reveal";
 import { Round } from "./components/Round";
-import { scoreboardEnabled } from "@core/api";
-import { getNickname, stats } from "@core/profile";
-import { dailyStatus, newGame, puzzleNumber, saveDaily, totalScore, type GameState, type Mode, type RoundResult } from "./game/session";
+import { stats } from "@core/profile";
+import { newGame, puzzleNumber, saveDaily, totalScore, type GameState, type Mode, type RoundResult } from "./game/session";
 
-type Screen = "home" | "nickname" | "round" | "reveal" | "results" | "leaderboard";
-type NickReason = "first" | "change" | "join";
+type Screen = "home" | "round" | "reveal" | "results";
 
 export function App() {
   const [screen, setScreen] = useState<Screen>("home");
   const [game, setGame] = useState<GameState | null>(null);
   const [round, setRound] = useState(0);
-  const [nickname, setNicknameState] = useState(getNickname);
-  const [nickFlow, setNickFlow] = useState<{ reason: NickReason; then: () => void } | null>(null);
-  const [askedThisVisit, setAsked] = useState(false);
-  const [boardMode, setBoardMode] = useState<Mode>("cyber");
-  const [boardBack, setBoardBack] = useState<Screen>("home");
 
   useEffect(() => {
     window.scrollTo(0, 0); // braces matter: newer browsers return a promise, which React would take for a cleanup
@@ -50,19 +41,7 @@ export function App() {
     }
   };
 
-  const askNickname = (reason: NickReason, then: () => void) => {
-    setNickFlow({ reason, then });
-    setScreen("nickname");
-  };
-
-  const start = (mode: Mode, daily: boolean) => {
-    // Ask once per visit, before a fresh daily, so the score can go on the scoreboard.
-    if (scoreboardEnabled && daily && !nickname && !askedThisVisit && dailyStatus(mode) === "new") {
-      setAsked(true);
-      return askNickname("first", () => launch(mode, daily));
-    }
-    launch(mode, daily);
-  };
+  const start = launch;
 
   const finishRound = useCallback((result: RoundResult) => {
     setGame(g => {
@@ -87,12 +66,6 @@ export function App() {
     setScreen("home");
   };
 
-  const openBoard = (mode: Mode, back: Screen) => {
-    setBoardMode(mode);
-    setBoardBack(back);
-    setScreen("leaderboard");
-  };
-
   const prompt = game?.prompts[round];
   const result = game?.results[round];
   const playing = screen === "round" || screen === "reveal";
@@ -114,33 +87,10 @@ export function App() {
               🔥 {streak}
             </span>
           )}
-          {scoreboardEnabled && !playing && (
-            <button className="link" onClick={() => openBoard(game?.mode ?? "cyber", screen === "leaderboard" ? boardBack : screen)}>
-              Scoreboard
-            </button>
-          )}
-          {!playing && (
-            <button
-              className="nick-chip"
-              onClick={() => askNickname(nickname ? "change" : "first", () => setScreen("home"))}
-              title={nickname ? "Change nickname" : "Pick a nickname"}
-            >
-              @{nickname ?? "anonymous"}
-            </button>
-          )}
         </nav>
       </header>
       <main>
-        {screen === "home" && <Home onStart={start} onLeaderboard={() => openBoard("cyber", "home")} />}
-        {screen === "nickname" && nickFlow && (
-          <Nickname
-            reason={nickFlow.reason}
-            onDone={nick => {
-              setNicknameState(nick);
-              nickFlow.then();
-            }}
-          />
-        )}
+        {screen === "home" && <Home onStart={start} />}
         {screen === "round" && game && prompt && (
           <Round
             key={`${game.mode}-${round}`}
@@ -165,15 +115,8 @@ export function App() {
           />
         )}
         {screen === "results" && game && (
-          <Results
-            key={nickname ?? ""}
-            game={game}
-            onHome={() => setScreen("home")}
-            onJoin={() => askNickname("join", () => setScreen("results"))}
-            onLeaderboard={() => openBoard(game.mode, "results")}
-          />
+          <Results game={game} onHome={() => setScreen("home")} />
         )}
-        {screen === "leaderboard" && <Leaderboard game="edge-case" key={boardMode} initialMode={boardMode} onBack={() => setScreen(boardBack)} />}
       </main>
     </>
   );

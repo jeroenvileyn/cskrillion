@@ -1,28 +1,23 @@
-import { useCallback, useState } from "react";
-import { scoreboardEnabled } from "@core/api";
+import { useCallback, useEffect, useState } from "react";
 import { ArcadeLink } from "@core/components/ArcadeLink";
-import { Leaderboard } from "@core/components/Leaderboard";
-import { Nickname } from "@core/components/Nickname";
-import { getNickname, stats } from "@core/profile";
+import { stats } from "@core/profile";
 import { MAX_TRIES, puzzleNumber, type Mode } from "@shared/spot-the-bug/daily";
 import { scoreRound } from "@shared/spot-the-bug/scoring";
 import { Home } from "./components/Home";
 import { Results } from "./components/Results";
 import { Round } from "./components/Round";
-import { dailyStatus, newGame, saveGame, totalScore, type GameState } from "./session";
+import { newGame, saveGame, scored, totalScore, type GameState } from "./session";
 
-type Screen = "home" | "nickname" | "round" | "results" | "leaderboard";
-type NickReason = "first" | "change" | "join";
+type Screen = "home" | "round" | "results";
 
 export function App() {
   const [screen, setScreen] = useState<Screen>("home");
   const [game, setGame] = useState<GameState | null>(null);
   const [round, setRound] = useState(0);
-  const [nickname, setNicknameState] = useState(getNickname);
-  const [nickFlow, setNickFlow] = useState<{ reason: NickReason; then: () => void } | null>(null);
-  const [askedThisVisit, setAsked] = useState(false);
-  const [boardMode, setBoardMode] = useState<Mode>("mixed");
-  const [boardBack, setBoardBack] = useState<Screen>("home");
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [screen]);
 
   const update = useCallback((fn: (g: GameState) => GameState) => {
     setGame(g => {
@@ -43,7 +38,7 @@ export function App() {
     setScreen("round");
   };
 
-  const launch = (mode: Mode, daily: boolean) => {
+  const start = (mode: Mode, daily: boolean) => {
     const g = newGame(mode, daily);
     if (g.rounds.length >= g.snippets.length) {
       setGame(g);
@@ -51,19 +46,6 @@ export function App() {
     } else {
       startRound(g, g.rounds.length);
     }
-  };
-
-  const askNickname = (reason: NickReason, then: () => void) => {
-    setNickFlow({ reason, then });
-    setScreen("nickname");
-  };
-
-  const start = (mode: Mode, daily: boolean) => {
-    if (scoreboardEnabled && daily && !nickname && !askedThisVisit && dailyStatus(mode) === "new") {
-      setAsked(true);
-      return askNickname("first", () => launch(mode, daily));
-    }
-    launch(mode, daily);
   };
 
   const clickLine = useCallback(
@@ -101,68 +83,44 @@ export function App() {
     setScreen("home");
   };
 
-  const openBoard = (mode: Mode, back: Screen) => {
-    setBoardMode(mode);
-    setBoardBack(back);
-    setScreen("leaderboard");
-  };
-
   const snippet = game?.snippets[round];
   const state = game?.rounds[round];
-  const playing = screen === "round" && !!state && !state.done;
   const streak = stats().streak;
 
   return (
     <>
-      <header className="topbar">
-        <div className="topbar-left">
-          {!playing && <ArcadeLink />}
-          <button className="logo" onClick={() => !playing && setScreen("home")} disabled={playing} aria-label="Spot the Bug home">
-            spot<span className="accent">_the_</span>bug
-          </button>
-        </div>
-        <nav className="topnav">
-          <span className="muted hide-narrow">Daily #{puzzleNumber()}</span>
-          {streak > 0 && (
-            <span className="streak" title={`${streak}-day streak`}>
-              🔥 {streak}
-            </span>
-          )}
-          {scoreboardEnabled && !playing && (
-            <button className="link" onClick={() => openBoard(game?.mode ?? "mixed", screen === "leaderboard" ? boardBack : screen)}>
-              Scoreboard
+      {screen !== "round" && (
+        <header className="topbar">
+          <div className="topbar-left">
+            <ArcadeLink />
+            <button className="logo" onClick={() => setScreen("home")} aria-label="Spot the Bug home">
+              spot<span className="accent">_the_</span>bug
             </button>
-          )}
-          {!playing && (
-            <button
-              className="nick-chip"
-              onClick={() => askNickname(nickname ? "change" : "first", () => setScreen("home"))}
-              title={nickname ? "Change nickname" : "Pick a nickname"}
-            >
-              @{nickname ?? "anonymous"}
-            </button>
-          )}
-        </nav>
-      </header>
+          </div>
+          <nav className="topnav">
+            <span className="muted hide-narrow">Daily #{puzzleNumber()}</span>
+            {streak > 0 && (
+              <span className="streak" title={`${streak}-day streak`}>
+                🔥 {streak}
+              </span>
+            )}
+          </nav>
+        </header>
+      )}
       <main>
-        {screen === "home" && <Home onStart={start} onLeaderboard={() => openBoard("mixed", "home")} />}
-        {screen === "nickname" && nickFlow && (
-          <Nickname
-            reason={nickFlow.reason}
-            onDone={nick => {
-              setNicknameState(nick);
-              nickFlow.then();
-            }}
-          />
-        )}
+        {screen === "home" && <Home onStart={start} />}
         {screen === "round" && game && snippet && state && (
           <Round
             key={`${game.mode}-${round}-${snippet.id}`}
+            mode={game.mode}
             snippet={snippet}
             state={state}
             roundNumber={round + 1}
             totalRounds={game.snippets.length}
             score={totalScore(game)}
+            past={scored(game)
+              .slice(0, round)
+              .map(r => r.tries)}
             onClick={clickLine}
             onTimeout={timeout}
             onNext={next}
@@ -170,18 +128,7 @@ export function App() {
             isLast={round + 1 >= game.snippets.length}
           />
         )}
-        {screen === "results" && game && (
-          <Results
-            key={nickname ?? ""}
-            game={game}
-            onHome={() => setScreen("home")}
-            onJoin={() => askNickname("join", () => setScreen("results"))}
-            onLeaderboard={() => openBoard(game.mode, "results")}
-          />
-        )}
-        {screen === "leaderboard" && (
-          <Leaderboard game="spot-the-bug" key={boardMode} initialMode={boardMode} onBack={() => setScreen(boardBack)} />
-        )}
+        {screen === "results" && game && <Results game={game} onHome={() => setScreen("home")} onReplay={() => start(game.mode, false)} />}
       </main>
     </>
   );

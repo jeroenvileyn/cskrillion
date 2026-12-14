@@ -1,4 +1,4 @@
-// Canvas effects for the reveal: glyphs that streak past while falling, and debris from broken floors.
+// Canvas effects shared by the games: code glyphs that drift (and streak when the camera moves fast), and bursts of debris.
 const GLYPHS = [..."01{}<>;/#$*&=!"];
 const GLYPH_COUNT = 64;
 

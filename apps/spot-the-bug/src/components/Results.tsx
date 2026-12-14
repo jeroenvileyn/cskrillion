@@ -1,185 +1,150 @@
-import { useEffect, useRef, useState } from "react";
-import { ApiFailure, scoreboardEnabled, submitScore } from "@core/api";
+import { useEffect, useState, type CSSProperties } from "react";
+import { Bug } from "@core/components/Bug";
 import { Confetti, CountUp } from "@core/components/Effects";
-import { Leaderboard } from "@core/components/Leaderboard";
-import { clientId, getNickname, getSubmission, recordDaily, saveSubmission } from "@core/profile";
-import type { SubmitScoreResponse } from "@shared/api";
+import { recordDaily } from "@core/profile";
 import { modeLabel } from "@shared/games";
-import { puzzleNumber } from "@shared/spot-the-bug/daily";
-import { isComplete, rankFor, scored, shareText, totalScore, type GameState } from "../session";
+import { MAX_SCORE, puzzleNumber } from "@shared/spot-the-bug/daily";
+import { highlight } from "../highlight";
+import { isComplete, LANG_LABEL, MODE_TONE, rankFor, scored, shareText, toneFor, totalScore, TRY_LABEL, type GameState } from "../session";
+import "./results.css";
 
 interface Props {
   game: GameState;
   onHome: () => void;
-  onJoin: () => void;
-  onLeaderboard: () => void;
+  onReplay: () => void;
 }
 
-type Submit =
-  | { state: "idle" }
-  | { state: "sending" }
-  | { state: "done"; result: SubmitScoreResponse }
-  | { state: "error"; message: string; nicknameProblem: boolean };
+/** Bands of the catch log, top to bottom: the sooner you found it, the higher the bug hangs. */
+const BANDS = [1, 2, 3, 0] as const;
+const bandOf = (tries: number) => BANDS.indexOf(tries as 0 | 1 | 2 | 3);
 
-export function Results({ game, onHome, onJoin, onLeaderboard }: Props) {
-  const ref = { game: "spot-the-bug" as const, day: game.day, mode: game.mode };
+export function Results({ game, onHome, onReplay }: Props) {
   const [copyStatus, setCopyStatus] = useState("");
-  const [submit, setSubmit] = useState<Submit>(() => {
-    const saved = game.daily ? getSubmission(ref) : null;
-    return saved ? { state: "done", result: saved } : { state: "idle" };
-  });
-  const [refresh, setRefresh] = useState(0);
-  const sentOnce = useRef(false);
+  const [open, setOpen] = useState<number | null>(null);
 
   const rounds = scored(game);
-  const max = game.snippets.length * 100;
   const total = totalScore(game);
   const label = modeLabel("spot-the-bug", game.mode);
-  const nickname = getNickname();
   const ranked = game.daily && isComplete(game);
   const firstTry = rounds.filter(r => r.tries === 1).length;
   const squares = rounds.map(r => r.square).join("");
+  const share = shareText(game);
+  const ratio = total / MAX_SCORE;
 
   useEffect(() => {
-    if (ranked) recordDaily({ ...ref, points: total, squares, highlights: firstTry });
+    if (ranked) recordDaily({ game: "spot-the-bug", day: game.day, mode: game.mode, points: total, squares, highlights: firstTry });
   }, [ranked, total, squares, firstTry]);
-
-  const send = async () => {
-    if (!nickname) return;
-    setSubmit({ state: "sending" });
-    try {
-      const result = await submitScore({
-        clientId: clientId(),
-        nickname,
-        game: "spot-the-bug",
-        mode: game.mode,
-        day: game.day,
-        answers: game.rounds.map(r => r.clicks)
-      });
-      saveSubmission(ref, result, nickname);
-      setSubmit({ state: "done", result });
-      setRefresh(n => n + 1);
-    } catch (err) {
-      const e = err instanceof ApiFailure ? err : new ApiFailure("Couldn't submit your score.");
-      setSubmit({ state: "error", message: e.message, nicknameProblem: e.code === "nickname_taken" || e.code === "nickname_invalid" });
-    }
-  };
-
-  useEffect(() => {
-    if (!scoreboardEnabled || !ranked || !nickname || submit.state !== "idle" || sentOnce.current) return;
-    sentOnce.current = true;
-    void send();
-  });
-
-  const place = submit.state === "done" ? `#${submit.result.rank} of ${submit.result.players} today` : undefined;
-  const share = shareText(game, place);
 
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(share);
       setCopyStatus("Copied!");
     } catch {
-      setCopyStatus("Copy failed. Select the text above instead.");
+      setCopyStatus("Copy failed. Select the text below instead.");
     }
   };
 
   return (
-    <section className="screen">
-      {ranked && total / max >= 0.7 && <Confetti />}
-      <p className="muted">{game.daily ? `Daily #${puzzleNumber(game.day)} · ${label}` : `Practice · ${label}`}</p>
-      <div className="score-line">
-        <span className="score">
-          <CountUp value={total} duration={1000} />
-        </span>
-        <span className="muted">/ {max}</span>
-      </div>
-      <p className="rank">
-        {rankFor(total / max)}
-        {firstTry > 0 && <span className="zero-count"> · {firstTry} found first try</span>}
-      </p>
-
-      {scoreboardEnabled && ranked && (
-        <div className="submit-box">
-          {!nickname && (
-            <>
-              <p>Add a nickname to put this score on today's scoreboard.</p>
-              <button className="btn primary" onClick={onJoin}>
-                Join the scoreboard
-              </button>
-            </>
-          )}
-          {nickname && submit.state === "sending" && <p className="muted">Submitting your score…</p>}
-          {nickname && submit.state === "done" && (
-            <p className="placing">
-              <span className="placing-rank">#{submit.result.rank}</span> of {submit.result.players} today as <strong>{nickname}</strong>
-              {submit.result.duplicate && <span className="muted small"> (your first run counts)</span>}
+    <>
+      <section className="sb-banner" data-tone={ratio >= 0.5 ? MODE_TONE[game.mode] : "try0"}>
+        {ranked && ratio >= 0.7 && <Confetti />}
+        <div className="sb-banner-head">
+          <div>
+            <p className="muted">{game.daily ? `Daily #${puzzleNumber(game.day)} · ${label}` : `Practice · ${label}`}</p>
+            <p className="sb-banner-score">
+              <CountUp value={total} duration={1000} />
+              <small>/ {MAX_SCORE}</small>
             </p>
-          )}
-          {nickname && submit.state === "error" && (
-            <>
-              <p className="feedback bad">{submit.message}</p>
-              <div className="actions">
-                {submit.nicknameProblem ? (
-                  <button className="btn primary" onClick={onJoin}>
-                    Pick another nickname
-                  </button>
-                ) : (
-                  <button className="btn primary" onClick={send}>
-                    Try again
-                  </button>
-                )}
-              </div>
-            </>
-          )}
+            <p className="sb-banner-rank">{rankFor(ratio)}</p>
+          </div>
+          <div className="sb-banner-side">
+            <p>
+              <b>{firstTry}</b> found first try
+            </p>
+            <p>
+              <b>{rounds.filter(r => r.tries === 0).length}</b> escaped
+            </p>
+          </div>
         </div>
-      )}
 
-      <table className="results">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Snippet</th>
-            <th className="hide-narrow">Bug</th>
-            <th></th>
-            <th>Pts</th>
-          </tr>
-        </thead>
-        <tbody>
+        <div className="catch" style={{ "--bands": BANDS.length } as CSSProperties} aria-hidden="true">
+          {BANDS.map(t => (
+            <div key={t} className="catch-band" data-tone={toneFor(t)}>
+              {TRY_LABEL[t]}
+            </div>
+          ))}
+          <div className="catch-bugs">
+            {rounds.map((r, i) => (
+              <div key={i} className="catch-bug" data-tone={toneFor(r.tries)} style={{ "--depth": bandOf(r.tries), "--i": i } as CSSProperties}>
+                <div className="catch-thread" />
+                <div className={r.tries ? "catch-body" : "catch-body escaped"}>
+                  <Bug />
+                </div>
+                <span className="catch-label">
+                  <b>{r.points}</b>
+                  <span>{game.snippets[i]!.title}</span>
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="sb-banner-actions">
+          <span className="squares">{squares}</span>
+          <button className="btn primary" onClick={copy}>
+            Copy result
+          </button>
+          <button className="btn ghost" onClick={onReplay}>
+            Practice round
+          </button>
+          <button className="btn ghost" onClick={onHome}>
+            Menu
+          </button>
+          <span className="muted" role="status">
+            {copyStatus}
+          </span>
+        </div>
+      </section>
+
+      <section className="sb-recap">
+        <h2>Snippet by snippet</h2>
+        <ol className="sb-rows">
           {rounds.map((r, i) => {
             const s = game.snippets[i]!;
+            const expanded = open === i;
             return (
-              <tr key={s.id}>
-                <td className="num">{i + 1}</td>
-                <td className="prompt-cell">{s.title}</td>
-                <td className="hide-narrow muted small">{s.cwe ?? "logic"}</td>
-                <td>{r.square}</td>
-                <td className="num">{r.points}</td>
-              </tr>
+              <li key={s.id} className="sb-row" data-tone={toneFor(r.tries)}>
+                <button className="sb-row-head" onClick={() => setOpen(expanded ? null : i)} aria-expanded={expanded}>
+                  <span className="sb-row-no">{i + 1}</span>
+                  <span className="sb-row-title">
+                    {s.title}
+                    <small>
+                      {LANG_LABEL[s.lang]} · {s.cwe ?? "logic bug"}
+                    </small>
+                  </span>
+                  <span className="try-tag" data-tone={toneFor(r.tries)}>
+                    {TRY_LABEL[r.tries as 0 | 1 | 2 | 3]}
+                  </span>
+                  <span className="sb-row-points">+{r.points}</span>
+                  <span className="sb-row-chevron" aria-hidden="true">
+                    {expanded ? "−" : "+"}
+                  </span>
+                </button>
+                {expanded && (
+                  <div className="sb-row-body">
+                    <p>{s.explanation}</p>
+                    <div className="verdict-fix">
+                      <span>fix</span>
+                      <code>{highlight(s.fix, s.lang)}</code>
+                    </div>
+                  </div>
+                )}
+              </li>
             );
           })}
-        </tbody>
-      </table>
-
-      <pre className="share">{share}</pre>
-      <div className="actions">
-        <button className="btn primary" onClick={copy}>
-          Copy result
-        </button>
-        <button className="btn ghost" onClick={onHome}>
-          Back to menu
-        </button>
-        <span className="muted">{copyStatus}</span>
-      </div>
-
-      {scoreboardEnabled && game.daily && (
-        <>
-          <h2>Today's top players · {label}</h2>
-          <Leaderboard game="spot-the-bug" initialMode={game.mode} compact refreshKey={refresh} />
-          <button className="btn ghost small-btn" onClick={onLeaderboard}>
-            Full scoreboard
-          </button>
-        </>
-      )}
-    </section>
+        </ol>
+        <pre className="sb-share">{share}</pre>
+      </section>
+    </>
   );
 }

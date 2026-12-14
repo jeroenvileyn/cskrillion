@@ -1,4 +1,4 @@
-/* The stack itself: layers, floors, backdrops and the bug. Shared by the home page and the reveal.
+/* The stack itself: layers, floors and backdrops. Shared by the home page and the reveal.
    The parent sets --layer (height of one layer). */
 /* A layer when it fills the screen, as on the question page and in the reveal. */
 :root { --screen-layer: max(620px, 82svh); }
@@ -17,15 +17,6 @@
 .stratum-floor::after { right: 0; transform-origin: right; }
 .breached .stratum-floor::before { width: calc(50% - 70px); transform: rotate(2.5deg); opacity: .6; }
 .breached .stratum-floor::after { width: calc(50% - 70px); transform: rotate(-2.5deg); opacity: .6; }
-
-/* The bug on its thread */
-.swing { position: relative; color: var(--tone); transition: color .25s; transform-origin: 50% -100vh; animation: swing 2.6s ease-in-out infinite alternate; }
-.thread { position: absolute; left: 50%; bottom: calc(100% - 8px); width: 2px; margin-left: -1px; height: 100vh; background: linear-gradient(transparent, currentColor); }
-.bug {
-  display: block; width: 64px; height: 64px; filter: drop-shadow(0 0 14px var(--tone));
-  transform: rotate(180deg) scale(calc(1 - .22 * var(--speed, 0)), calc(1 + .4 * var(--speed, 0)));
-}
-.bug-legs { transform-origin: 32px 38px; animation: scuttle .14s linear infinite alternate; }
 
 /* Backdrops */
 .art { position: absolute; inset: 0; overflow: hidden; color: var(--tone); opacity: .2; }
@@ -67,6 +58,3 @@
 @keyframes pulse { from { opacity: .35; } }
 @keyframes blink { 50% { opacity: .15; } }
 @keyframes spin { to { transform: rotate(1turn); } }
-@keyframes swing { from { transform: rotate(-.9deg); } to { transform: rotate(.9deg); } }
-@keyframes scuttle { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
-@keyframes twitch { 0%, 82%, 100% { transform: none; } 86%, 94% { transform: rotate(6deg); } 90% { transform: rotate(-6deg); } }

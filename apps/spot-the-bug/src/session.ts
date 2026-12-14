@@ -41,6 +41,11 @@ export function saveGame(game: GameState): void {
   }
 }
 
+/** Today's daily as saved, without starting or changing it (for the home page). */
+export function peekDaily(mode: Mode, day = todayKey()): { snippets: Snippet[]; rounds: RoundState[] } {
+  return { snippets: dailySnippets(mode, day), rounds: loadRounds(mode, day) ?? [] };
+}
+
 export function dailyStatus(mode: Mode, day = todayKey()): "new" | "started" | "done" {
   const rounds = loadRounds(mode, day);
   if (!rounds?.length) return "new";
@@ -92,3 +97,24 @@ export function rankFor(ratio: number): string {
 }
 
 export { SQUARES };
+
+/** Colour per mode, and per result: found on the 1st, 2nd or 3rd try, or missed (0). */
+export const MODE_TONE: Record<Mode, string> = { security: "cyber", logic: "software", mixed: "root" };
+export const TRY_TONE = { 1: "try1", 2: "try2", 3: "try3", 0: "try0" } as const;
+export const toneFor = (tries: number) => TRY_TONE[tries as 0 | 1 | 2 | 3];
+
+export const TRY_LABEL = { 1: "First try", 2: "Second try", 3: "Third try", 0: "Escaped" } as const;
+
+export const LANG_LABEL: Record<Snippet["lang"], string> = {
+  python: "Python", javascript: "JavaScript", typescript: "TypeScript", c: "C", go: "Go", java: "Java",
+  php: "PHP", sql: "SQL", bash: "Bash", rust: "Rust", csharp: "C#"
+};
+
+export const LANG_EXT: Record<Snippet["lang"], string> = {
+  python: "py", javascript: "js", typescript: "ts", c: "c", go: "go", java: "java",
+  php: "php", sql: "sql", bash: "sh", rust: "rs", csharp: "cs"
+};
+
+export function prefersStill(): boolean {
+  return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+}

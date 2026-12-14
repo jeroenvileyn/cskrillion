@@ -1,3 +1,5 @@
+import "./bug.css";
+
 /** The game's mascot, hanging head down. Takes its colour from the current text colour. */
 export function Bug() {
   return (

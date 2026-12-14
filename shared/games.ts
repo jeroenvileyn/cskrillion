@@ -17,6 +17,14 @@ export interface GameInfo {
   maxScore: number;
   /** Folder under the site root, e.g. "edge-case/". */
   path: string;
+  /** How a daily goes, shown on the hub, e.g. "7 prompts · 25 s each". */
+  format: string;
+  /** The game's colour on the hub: any CSS colour, usually a variable from core/styles.css. */
+  tone: string;
+  /** The logo, split around the part drawn in the game's colour. */
+  logo: [before: string, accent: string, after: string];
+  /** A few short lines that drift behind the game's card on the hub. Decorative. */
+  art: string[];
 }
 
 export const GAMES: Record<GameId, GameInfo> = {
@@ -31,7 +39,11 @@ export const GAMES: Record<GameId, GameInfo> = {
       { key: "combined", label: "Combined" }
     ],
     maxScore: 700,
-    path: "edge-case/"
+    path: "edge-case/",
+    format: "7 prompts · 25 s each",
+    tone: "var(--cyber)",
+    logo: [">_ edge", "case", ""],
+    art: ["Name a port below 1024", "$ 31337", "> Zero-Day +100", "Name a sorting algorithm", "$ bogosort", "> Root Access +85"]
   },
   "spot-the-bug": {
     id: "spot-the-bug",
@@ -44,7 +56,11 @@ export const GAMES: Record<GameId, GameInfo> = {
       { key: "mixed", label: "Mixed" }
     ],
     maxScore: 500,
-    path: "spot-the-bug/"
+    path: "spot-the-bug/",
+    format: "5 snippets · 3 tries · 60 s each",
+    tone: "var(--accent)",
+    logo: ["spot", "_the_", "bug"],
+    art: ["strcpy(buf, input);", "if (age > 18)", "yaml.load(data)", "for (i = 0; i <= n; i++)", "md5($password)", "res.redirect(req.query.next)"]
   }
 };
 
