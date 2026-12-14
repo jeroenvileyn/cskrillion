@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { scoreboardEnabled } from "@core/api";
 import { NextDailyCountdown } from "@core/components/Effects";
 import { stats } from "@core/profile";
 import { tierInfo } from "@shared/edge-case/tiers";
 import type { TierKey } from "@shared/edge-case/types";
 import { LAYERS, prefersStill } from "../game/descent";
-import { createField, toneColor, type Field } from "../game/particles";
+import { createField, toneColor, type Field } from "@core/particles";
 import { dailyStatus, loadDaily, MODES, ROUND_SECONDS, ROUNDS, totalScore, type Mode } from "../game/session";
-import { Bug } from "./Bug";
+import { Bug } from "@core/components/Bug";
 import { LayerArt } from "./LayerArt";
 import { TierTag } from "./TierTag";
 import "./stack.css";
@@ -58,12 +57,7 @@ function useDemo() {
   return { text: sample.answer.slice(0, step.chars), tier: done ? tierInfo(sample.tier) : null, tone: sample.tier };
 }
 
-interface Props {
-  onStart: (mode: Mode, daily: boolean) => void;
-  onLeaderboard: () => void;
-}
-
-export function Home({ onStart, onLeaderboard }: Props) {
+export function Home({ onStart }: { onStart: (mode: Mode, daily: boolean) => void }) {
   const demo = useDemo();
   const s = stats("edge-case");
   const [reached, setReached] = useState(0); // layer the bug is in; 0 = surface
@@ -207,14 +201,6 @@ export function Home({ onStart, onLeaderboard }: Props) {
 
         <p className="next-daily muted small">
           Next daily in <NextDailyCountdown />
-          {scoreboardEnabled && (
-            <>
-              {" · "}
-              <button className="link" onClick={onLeaderboard}>
-                View the scoreboard
-              </button>
-            </>
-          )}
         </p>
 
         <button
@@ -243,8 +229,7 @@ export function Home({ onStart, onLeaderboard }: Props) {
       <section className="bottom">
         <h2>That's the bottom. Now get here with one answer.</h2>
         <p>
-          Wrong answers cost nothing, so keep trying until the timer runs out. Small typos are forgiven. Only your first run of each
-          daily counts for the scoreboard; practice games never do.
+          Wrong answers cost nothing, so keep trying until the timer runs out. Small typos are forgiven.
         </p>
         <button className="btn primary" onClick={() => scrollTo(0)}>
           Pick a mode ↑

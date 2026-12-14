@@ -15,7 +15,6 @@
 .game-today { display: flex; flex-direction: column; gap: 4px; min-height: 1.5em; }
 .today-row strong { color: var(--accent); font-family: var(--mono); }
 .game-play { align-self: flex-start; margin-top: auto; }
-.nick-chip.static { cursor: default; }
 .hub-foot { margin-top: 28px; }
 @media (prefers-reduced-motion: reduce) {
   .game-card { transition: none; }

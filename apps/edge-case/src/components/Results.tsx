@@ -1,12 +1,9 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { ApiFailure, scoreboardEnabled, submitScore } from "@core/api";
-import { Leaderboard } from "@core/components/Leaderboard";
-import { clientId, getNickname, getSubmission, recordDaily, saveSubmission } from "@core/profile";
-import type { SubmitScoreResponse } from "@shared/api";
+import { useEffect, useState, type CSSProperties } from "react";
+import { recordDaily } from "@core/profile";
 import { tierInfo } from "@shared/edge-case/tiers";
 import { depthOf, LAYERS, prefersStill } from "../game/descent";
 import { isComplete, MODES, puzzleNumber, rankFor, shareText, totalScore, type GameState } from "../game/session";
-import { Bug } from "./Bug";
+import { Bug } from "@core/components/Bug";
 import { TierTag } from "./TierTag";
 import "./results.css";
 
@@ -29,73 +26,23 @@ function useCountUp(target: number): number {
   return value;
 }
 
-interface Props {
-  game: GameState;
-  onHome: () => void;
-  onJoin: () => void;
-  onLeaderboard: () => void;
-}
-
-type Submit =
-  | { state: "idle" }
-  | { state: "sending" }
-  | { state: "done"; result: SubmitScoreResponse }
-  | { state: "error"; message: string; nicknameProblem: boolean };
-
-export function Results({ game, onHome, onJoin, onLeaderboard }: Props) {
-  const ref = { game: "edge-case" as const, day: game.day, mode: game.mode };
+export function Results({ game, onHome }: { game: GameState; onHome: () => void }) {
   const [copyStatus, setCopyStatus] = useState("");
-  const [submit, setSubmit] = useState<Submit>(() => {
-    const saved = game.daily ? getSubmission(ref) : null;
-    return saved ? { state: "done", result: saved } : { state: "idle" };
-  });
-  const [refresh, setRefresh] = useState(0);
-  const sentOnce = useRef(false);
 
   const max = game.prompts.length * 100;
   const total = totalScore(game.results);
   const shownTotal = useCountUp(total);
   const label = MODES[game.mode].label;
   const best = game.results.reduce((a, b) => (b.points > a.points ? b : a));
-  const nickname = getNickname();
   const ranked = game.daily && isComplete(game);
   const squares = game.results.map(r => tierInfo(r.tier).emoji).join("");
   const zeroDays = game.results.filter(r => r.tier === "zero").length;
 
   useEffect(() => {
-    if (ranked) recordDaily({ ...ref, points: total, squares, highlights: zeroDays });
-  }, [ranked, total, squares, zeroDays]);
+    if (ranked) recordDaily({ game: "edge-case", day: game.day, mode: game.mode, points: total, squares, highlights: zeroDays });
+  }, [ranked, game.day, game.mode, total, squares, zeroDays]);
 
-  const send = async () => {
-    if (!nickname) return;
-    setSubmit({ state: "sending" });
-    try {
-      const result = await submitScore({
-        clientId: clientId(),
-        nickname,
-        game: "edge-case",
-        mode: game.mode,
-        day: game.day,
-        answers: game.results.map(r => r.answer)
-      });
-      saveSubmission(ref, result, nickname);
-      setSubmit({ state: "done", result });
-      setRefresh(n => n + 1);
-    } catch (err) {
-      const e = err instanceof ApiFailure ? err : new ApiFailure("Couldn't submit your score.");
-      setSubmit({ state: "error", message: e.message, nicknameProblem: e.code === "nickname_taken" || e.code === "nickname_invalid" });
-    }
-  };
-
-  // Submit automatically once, the first time a finished daily is shown.
-  useEffect(() => {
-    if (!scoreboardEnabled || !ranked || !nickname || submit.state !== "idle" || sentOnce.current) return;
-    sentOnce.current = true;
-    void send();
-  });
-
-  const place = submit.state === "done" ? `#${submit.result.rank} of ${submit.result.players} today` : undefined;
-  const share = shareText(game, place);
+  const share = shareText(game);
 
   const copy = async () => {
     try {
@@ -176,42 +123,6 @@ export function Results({ game, onHome, onJoin, onLeaderboard }: Props) {
         </div>
       </div>
 
-      {scoreboardEnabled && ranked && (
-        <div className="submit-box">
-          {!nickname && (
-            <>
-              <p>Add a nickname to put this score on today's scoreboard.</p>
-              <button className="btn primary" onClick={onJoin}>
-                Join the scoreboard
-              </button>
-            </>
-          )}
-          {nickname && submit.state === "sending" && <p className="muted">Submitting your score…</p>}
-          {nickname && submit.state === "done" && (
-            <p className="placing">
-              <span className="placing-rank">#{submit.result.rank}</span> of {submit.result.players} today as <strong>{nickname}</strong>
-              {submit.result.duplicate && <span className="muted small"> (your first run counts)</span>}
-            </p>
-          )}
-          {nickname && submit.state === "error" && (
-            <>
-              <p className="feedback bad">{submit.message}</p>
-              <div className="actions">
-                {submit.nicknameProblem ? (
-                  <button className="btn primary" onClick={onJoin}>
-                    Pick another nickname
-                  </button>
-                ) : (
-                  <button className="btn primary" onClick={send}>
-                    Try again
-                  </button>
-                )}
-              </div>
-            </>
-          )}
-        </div>
-      )}
-
       <h2>Round by round</h2>
       <ol className="rounds">
         {game.results.map((r, i) => {
@@ -237,16 +148,6 @@ export function Results({ game, onHome, onJoin, onLeaderboard }: Props) {
 
       <h2>Share</h2>
       <pre className="share">{share}</pre>
-
-      {scoreboardEnabled && game.daily && (
-        <>
-          <h2>Today's top players · {label}</h2>
-          <Leaderboard game="edge-case" initialMode={game.mode} compact refreshKey={refresh} />
-          <button className="btn ghost small-btn" onClick={onLeaderboard}>
-            Full scoreboard
-          </button>
-        </>
-      )}
     </section>
   );
 }

@@ -1,5 +1,5 @@
-// Scores a Spot the Bug daily from the clicked lines, on the browser and (to stay honest) on the server.
-import { bugLines, dailySnippets, MAX_TRIES, ROUNDS, TRY_POINTS, type Mode } from "./daily";
+// Scores a Spot the Bug round from the lines clicked.
+import { bugLines, MAX_TRIES, TRY_POINTS } from "./daily";
 import type { Snippet } from "./types";
 
 export interface ScoredRound {
@@ -27,13 +27,4 @@ export function scoreRound(snippet: Snippet, rawClicks: readonly number[]): Scor
   }
   const points = tries ? TRY_POINTS[tries - 1]! : 0;
   return { snippetId: snippet.id, clicks, tries, points, square: SQUARES[tries as 0 | 1 | 2 | 3] };
-}
-
-/** `answers[i]` is the list of lines clicked in round i. Returns null if the shape is wrong. */
-export function scoreDaily(mode: Mode, day: string, answers: unknown): ScoredRound[] | null {
-  const snippets = dailySnippets(mode, day);
-  if (!Array.isArray(answers) || answers.length !== snippets.length || snippets.length !== ROUNDS) return null;
-  const valid = answers.every(a => Array.isArray(a) && a.length <= MAX_TRIES && a.every(n => Number.isInteger(n) && n >= 1 && n <= 500));
-  if (!valid) return null;
-  return snippets.map((s, i) => scoreRound(s, answers[i] as number[]));
 }

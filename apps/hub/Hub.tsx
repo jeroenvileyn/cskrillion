@@ -1,7 +1,7 @@
 // The arcade's front page: one card per game, with today's progress and your streak.
 import type { ReactNode } from "react";
 import { NextDailyCountdown } from "@core/components/Effects";
-import { dailyRecords, getNickname, stats } from "@core/profile";
+import { dailyRecords, stats } from "@core/profile";
 import { puzzleNumber, todayKey } from "@shared/daily";
 import { GAME_IDS, GAMES, modeLabel, type GameId } from "@shared/games";
 
@@ -21,7 +21,6 @@ const LOGO: Record<GameId, ReactNode> = {
 export function Hub() {
   const today = todayKey();
   const all = stats();
-  const nickname = getNickname();
 
   return (
     <>
@@ -35,7 +34,6 @@ export function Hub() {
               🔥 {all.streak}
             </span>
           )}
-          {nickname && <span className="nick-chip static">@{nickname}</span>}
         </nav>
       </header>
       <main className="hub">
