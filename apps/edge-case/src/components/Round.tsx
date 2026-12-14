@@ -27,6 +27,8 @@ export function Round({ prompt, roundNumber, totalRounds, score, results, onFini
   const deadline = useRef(Date.now() + ROUND_SECONDS * 1000);
   const finished = useRef(false);
   const rejected = useRef(new Set<string>());
+  /** Rejected answers as typed, kept for the results screen (state would be stale inside the timer). */
+  const rejectedList = useRef<string[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -41,7 +43,8 @@ export function Round({ prompt, roundNumber, totalRounds, score, results, onFini
   const finish = (result: Omit<RoundResult, "promptId">) => {
     if (finished.current) return;
     finished.current = true;
-    onFinish({ promptId: prompt.id, ...result });
+    const rejectedAnswers = rejectedList.current.length ? { rejected: [...rejectedList.current] } : {};
+    onFinish({ promptId: prompt.id, ...result, ...rejectedAnswers });
   };
 
   useEffect(() => {
@@ -95,6 +98,7 @@ export function Round({ prompt, roundNumber, totalRounds, score, results, onFini
       setFeedback("Already tried that one.");
     } else {
       rejected.current.add(key);
+      rejectedList.current.push(answer);
       setAttempts(a => [...a, answer]);
       setFeedback("Not in the database. Try another answer.");
     }

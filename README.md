@@ -103,6 +103,8 @@ tests/                 vitest: Edge Case data, matcher and descent, Spot the Bug
 
 **Edge Case prompts or answers:** add entries to the files in `shared/edge-case/prompts/` (`cyber*.ts` and `software*.ts`; a new file also needs adding to `prompts/index.ts`). Each answer is written as `"Display name|alias|alias"`. The optional `strip` list names filler words to ignore.
 
+**Player suggestions:** answers that weren't on the list show up on the results screen with a "suggest" link. It opens a pre-filled GitHub issue (template in `.github/ISSUE_TEMPLATE/answer-suggestion.yml`, labelled `answer suggestion`) with the prompt id and the answer. Add the good ones to the right tier in the prompt file and close the issue.
+
 **Spot the Bug snippets:** add to `shared/spot-the-bug/snippets/security.ts` or `logic.ts`. `bug` is text that appears on the buggy line and on no other line (a list when several lines count). Security bugs need a `cwe`.
 
 Then run:

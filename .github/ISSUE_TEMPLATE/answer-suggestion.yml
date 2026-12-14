@@ -1,0 +1,44 @@
+name: Answer suggestion
+description: Suggest an Edge Case answer that should count but isn't on the list yet.
+title: "Answer suggestion: "
+labels: ["answer suggestion"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! If the game sent you here, the prompt and your answer are already filled in.
+        Good answers get added to the list, and from then on they score for everyone.
+  - type: input
+    id: prompt
+    attributes:
+      label: Prompt
+      description: The prompt id and question, as the game filled it in.
+    validations:
+      required: true
+  - type: input
+    id: answer
+    attributes:
+      label: Your answer
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it counts
+      description: Optional. A line of explanation or a link helps if the answer is obscure.
+  - type: dropdown
+    id: rarity
+    attributes:
+      label: How rare do you think it is?
+      description: Optional. This decides which tier it ends up in.
+      options:
+        - Hardly anyone would say it (Root Access)
+        - Rare (Senior)
+        - Fairly common (Junior)
+        - Everyone says it (Hello World)
+        - Not sure
+  - type: input
+    id: day
+    attributes:
+      label: Daily
+      description: Filled in by the game for a daily; leave empty otherwise.

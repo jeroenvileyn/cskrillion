@@ -13,6 +13,8 @@ export interface RoundResult {
   answer: string | null;
   tier: TierKey | "miss";
   points: number;
+  /** Answers typed this round that weren't on the list, so the player can suggest them afterwards. */
+  rejected?: string[];
   /** True while the round is being played; a reload turns it into a timeout. */
   pending?: boolean;
 }

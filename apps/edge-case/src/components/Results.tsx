@@ -1,5 +1,6 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { recordDaily } from "@core/profile";
+import { suggestUrl } from "@shared/edge-case/suggest";
 import { tierInfo } from "@shared/edge-case/tiers";
 import { depthOf, LAYERS, prefersStill } from "../game/descent";
 import { isComplete, MODES, puzzleNumber, rankFor, shareText, totalScore, type GameState } from "../game/session";
@@ -137,6 +138,24 @@ export function Results({ game, onHome }: { game: GameState; onHome: () => void 
                   Zero-Day was <b>{prompt.tiers.zero.split("|")[0]}</b>
                 </span>
               )}
+              {prompt && r.rejected?.length ? (
+                <div className="round-suggest">
+                  <span>Not on the list:</span>
+                  {r.rejected.map(a => (
+                    <a
+                      key={a}
+                      className="suggest-link"
+                      href={suggestUrl(prompt, a, game.daily ? game.day : undefined)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Suggest this answer on GitHub"
+                    >
+                      {a} <span aria-hidden="true">· suggest ↗</span>
+                      <span className="sr-only"> (suggest this answer, opens GitHub)</span>
+                    </a>
+                  ))}
+                </div>
+              ) : null}
               <span className="round-points">
                 +{r.points}
                 <TierTag tier={r.tier} />
@@ -145,6 +164,13 @@ export function Results({ game, onHome }: { game: GameState; onHome: () => void 
           );
         })}
       </ol>
+
+      {game.results.some(r => r.rejected?.length) && (
+        <p className="muted suggest-note">
+          Think one of your answers should count? Suggest it: it opens a pre-filled GitHub issue, and good answers get added
+          to the list for everyone.
+        </p>
+      )}
 
       <h2>Share</h2>
       <pre className="share">{share}</pre>
