@@ -20,7 +20,13 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # This repository uses SHA-256 commit ids, which actions/checkout can't fetch, so clone it with git directly.
+      - name: Check out
+        run: |
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic $auth" clone --depth 1 --branch "$GITHUB_REF_NAME" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" .
+        env:
+          TOKEN: ${{ github.token }}
       - uses: actions/setup-node@v4
         with:
           node-version: 24
