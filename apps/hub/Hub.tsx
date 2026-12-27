@@ -6,7 +6,7 @@ import { NextDailyCountdown } from "@core/components/Effects";
 import { createField, type Field } from "@core/particles";
 import { dailyRecords, stats, type DailyRecord } from "@core/profile";
 import { puzzleNumber, todayKey } from "@shared/daily";
-import { GAME_IDS, GAMES, PARTY_GAMES, type GameId, type GameInfo, type PartyGame } from "@shared/games";
+import { GAME_IDS, GAMES, type GameId, type GameInfo } from "@shared/games";
 
 /** Filters only show up once there are enough games to need them. */
 const FILTER_FROM = 4;
@@ -159,19 +159,6 @@ export function Hub() {
         </div>
       </section>
 
-      <section className="hub-games" aria-labelledby="party-title">
-        <div className="hub-games-head">
-          <h2 id="party-title">
-            Party games <span>{PARTY_GAMES.length}</span>
-          </h2>
-        </div>
-        <div className="hub-cards">
-          {PARTY_GAMES.map(game => (
-            <PartyCard key={game.path} game={game} />
-          ))}
-        </div>
-      </section>
-
       {all.games > 0 && (
         <section className="hub-stats" aria-label="Your stats">
           <Stat value={all.games} label={all.games === 1 ? "daily finished" : "dailies finished"} />
@@ -187,6 +174,7 @@ export function Hub() {
 function GameCard({ game, records, today, onHover }: { game: GameInfo; records: DailyRecord[]; today: string; onHover: (id: GameId | null) => void }) {
   const s = stats(game.id);
   const byMode = new Map(records.map(r => [r.mode, r]));
+  const [before, accent, after] = game.logo;
 
   return (
     <a
@@ -198,10 +186,20 @@ function GameCard({ game, records, today, onHover }: { game: GameInfo; records: 
       onFocus={() => onHover(game.id)}
       onBlur={() => onHover(null)}
     >
-      <CardArt lines={game.art} />
+      <span className="game-art" aria-hidden="true">
+        {game.art.map((line, i) => (
+          <code key={i} style={{ "--i": i } as CSSProperties}>
+            {line}
+          </code>
+        ))}
+      </span>
 
       <span className="game-top">
-        <CardLogo logo={game.logo} />
+        <span className="game-logo">
+          {before}
+          <span className="game-logo-accent">{accent}</span>
+          {after}
+        </span>
         <span className="game-day">#{puzzleNumber(game.launchDay, today)}</span>
       </span>
       <span className="game-title sr-only">{game.title}</span>
@@ -237,47 +235,6 @@ function GameCard({ game, records, today, onHover }: { game: GameInfo; records: 
         </span>
       </span>
     </a>
-  );
-}
-
-function PartyCard({ game }: { game: PartyGame }) {
-  return (
-    <a className="game-card" href={`./${game.path}`} style={{ "--tone": game.tone } as CSSProperties}>
-      <CardArt lines={game.art} />
-      <span className="game-top">
-        <CardLogo logo={game.logo} />
-      </span>
-      <span className="game-title sr-only">{game.title}</span>
-      <span className="game-tagline">{game.tagline}</span>
-      <span className="game-format">{game.format}</span>
-      <span className="game-foot">
-        <span className="game-play">
-          Play <span aria-hidden="true">→</span>
-        </span>
-      </span>
-    </a>
-  );
-}
-
-function CardArt({ lines }: { lines: string[] }) {
-  return (
-    <span className="game-art" aria-hidden="true">
-      {lines.map((line, i) => (
-        <code key={i} style={{ "--i": i } as CSSProperties}>
-          {line}
-        </code>
-      ))}
-    </span>
-  );
-}
-
-function CardLogo({ logo: [before, accent, after] }: { logo: GameInfo["logo"] }) {
-  return (
-    <span className="game-logo">
-      {before}
-      <span className="game-logo-accent">{accent}</span>
-      {after}
-    </span>
   );
 }
 

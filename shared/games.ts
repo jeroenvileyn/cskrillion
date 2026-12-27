@@ -94,18 +94,3 @@ export function isGameMode(game: GameId, mode: unknown): mode is string {
 export function modeLabel(game: GameId, mode: string): string {
   return GAMES[game].modes.find(m => m.key === mode)?.label ?? mode;
 }
-
-/** Games for a group in one room. No daily puzzle, score or streak, so they stay out of GAMES. */
-export type PartyGame = Pick<GameInfo, "title" | "tagline" | "path" | "format" | "tone" | "logo" | "art">;
-
-export const PARTY_GAMES: PartyGame[] = [
-  {
-    title: "Kopstuk",
-    tagline: "A quiz night with a quizmaster and a big screen. Your seconds are your score. In Dutch.",
-    path: "kopstuk/",
-    format: "2–6 players · 6 rounds · photos and video",
-    tone: "#ffb547",
-    logo: ["kop", "stuk", ""],
-    art: ["Juist! +20 s", "3 verbanden", "Nog 10 seconden…", "Wie is dit?", "Fout. Volgende!", "−20 s"]
-  }
-];
