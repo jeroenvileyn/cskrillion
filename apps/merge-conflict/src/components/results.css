@@ -1,0 +1,22 @@
+.mc-results { position: relative; font-family: var(--mono); }
+.mc-results::before {
+  content: ""; position: absolute; z-index: -1; inset: -32px calc(50% - 50vw) auto; height: 460px;
+  background: radial-gradient(ellipse 60% 100% at 50% 0, color-mix(in srgb, var(--tone) 26%, transparent), transparent);
+}
+.mc-results-main { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 40px; min-height: 380px; }
+.mc-results-main p { margin: 0; }
+.mc-score { font-size: clamp(84px, 14vw, 140px); font-weight: 800; line-height: 1; letter-spacing: -.05em; text-shadow: 0 0 50px var(--tone); }
+.mc-score small { margin-left: 12px; font-size: 22px; font-weight: 600; letter-spacing: 0; color: var(--muted); text-shadow: none; }
+.mc-results h1 { margin: 8px 0 24px; font-size: 26px; color: var(--tone); }
+.mc-results dl { display: flex; gap: 32px; margin: 0; }
+.mc-results dt { font-size: 13px; color: var(--muted); }
+.mc-results dd { margin: 2px 0 0; font-size: 22px; font-weight: 700; }
+.mc-results figure { --size: 76px; margin: 0; display: grid; justify-items: center; gap: 12px; }
+.mc-results figcaption { font-size: 13px; color: var(--muted); }
+.mc-results-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 28px; }
+.mc-share { margin: 20px 0 0; padding: 14px; font: 15px/1.6 var(--mono); white-space: pre-wrap; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+
+@media (max-width: 720px) {
+  .mc-results-main { grid-template-columns: 1fr; gap: 28px; }
+  .mc-results figure { --size: min(76px, 21vw); }
+}

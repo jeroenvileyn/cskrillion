@@ -1,0 +1,6 @@
+/* Merge Conflict: what every screen shares. Base styles come from core/styles.css. */
+.mc-accent { color: var(--t-root); margin: 0 .1em; }
+[data-tone] .btn.primary { background: var(--tone); border-color: var(--tone); color: #0b0f14; }
+[data-tone] .btn:focus-visible { outline-color: var(--tone); }
+.btn.ghost { background: var(--bg); }
+.btn small { font-size: 12px; font-weight: 600; opacity: .7; margin-left: 4px; }

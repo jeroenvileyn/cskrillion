@@ -1,6 +1,6 @@
 // The games in the arcade. Light on purpose: the hub imports this without pulling in any game data.
 
-export type GameId = "edge-case" | "spot-the-bug";
+export type GameId = "edge-case" | "spot-the-bug" | "merge-conflict";
 
 export interface GameMode {
   key: string;
@@ -61,6 +61,23 @@ export const GAMES: Record<GameId, GameInfo> = {
     tone: "var(--accent)",
     logo: ["spot", "_the_", "bug"],
     art: ["strcpy(buf, input);", "if (age > 18)", "yaml.load(data)", "for (i = 0; i <= n; i++)", "md5($password)", "res.redirect(req.query.next)"]
+  },
+  "merge-conflict": {
+    id: "merge-conflict",
+    title: "Merge Conflict",
+    tagline: "Merge equal numbers until one is left. Gaps never fill, so mind where you merge.",
+    launchDay: "2026-12-27",
+    modes: [
+      { key: "hotfix", label: "Hotfix" },
+      { key: "feature", label: "Feature" },
+      { key: "monorepo", label: "Monorepo" }
+    ],
+    maxScore: 100,
+    path: "merge-conflict/",
+    format: "1 board per size · no time limit",
+    tone: "var(--t-root)",
+    logo: ["merge", "><", "conflict"],
+    art: ["8 + 8 → 16", "git merge feature", "×2", "<<<<<<< HEAD", "+3", "CONFLICT (content)"]
   }
 };
 
@@ -77,3 +94,18 @@ export function isGameMode(game: GameId, mode: unknown): mode is string {
 export function modeLabel(game: GameId, mode: string): string {
   return GAMES[game].modes.find(m => m.key === mode)?.label ?? mode;
 }
+
+/** Games for a group in one room. No daily puzzle, score or streak, so they stay out of GAMES. */
+export type PartyGame = Pick<GameInfo, "title" | "tagline" | "path" | "format" | "tone" | "logo" | "art">;
+
+export const PARTY_GAMES: PartyGame[] = [
+  {
+    title: "Kopstuk",
+    tagline: "A quiz night with a quizmaster and a big screen. Your seconds are your score. In Dutch.",
+    path: "kopstuk/",
+    format: "2–6 players · 6 rounds · photos and video",
+    tone: "#ffb547",
+    logo: ["kop", "stuk", ""],
+    art: ["Juist! +20 s", "3 verbanden", "Nog 10 seconden…", "Wie is dit?", "Fout. Volgende!", "−20 s"]
+  }
+];

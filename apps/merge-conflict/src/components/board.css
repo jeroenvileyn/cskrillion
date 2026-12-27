@@ -1,0 +1,73 @@
+/* Every tile sits in a grid square; --size is one square including its gap. Parents set --size. */
+.board {
+  --gap: calc(var(--size) * .09);
+  position: relative; display: grid; width: max-content;
+  grid-template: repeat(var(--rows), var(--size)) / repeat(var(--cols), var(--size));
+  font-family: var(--mono); user-select: none; -webkit-user-select: none;
+}
+.slot, .tile, .flight { margin: calc(var(--gap) / 2); border-radius: calc(var(--size) * .17); }
+
+/* A gap from the start is bare; a square that was merged away keeps a dashed outline. */
+.slot.freed {
+  border: 1.5px dashed color-mix(in srgb, var(--text) 16%, transparent);
+  transition: border-color .3s;
+}
+.board.stuck .slot.freed { border-color: color-mix(in srgb, var(--t-zero) 60%, transparent); }
+
+.tile {
+  --c: oklch(.8 .13 var(--hue));
+  position: relative; display: grid; place-items: center; padding: 0; min-width: 0;
+  border: 0; color: #0b0f14; font: inherit;
+  background: linear-gradient(170deg, color-mix(in oklch, var(--c), white 22%), var(--c) 45%, color-mix(in oklch, var(--c), black 12%));
+  box-shadow: 0 calc(var(--size) * .045) 0 color-mix(in oklch, var(--c), black 48%), 0 calc(var(--size) * .1) calc(var(--size) * .2) #0006;
+  transition: opacity .2s, box-shadow .2s, filter .2s;
+}
+/* Patches are round and hollow, so they stand out from numbers without relying on colour. */
+.tile.add, .tile.times {
+  border-radius: 50%; color: var(--c); background: color-mix(in oklch, var(--c) 16%, var(--bg));
+  border: max(2px, calc(var(--size) * .03)) dashed var(--c); box-shadow: 0 0 calc(var(--size) * .16) color-mix(in oklch, var(--c) 28%, transparent);
+}
+.tile.add { --c: var(--t-copy); }
+.tile.times { --c: #ff8ad1; }
+
+.face { font-weight: 800; line-height: 1; letter-spacing: -.04em; font-size: calc(var(--size) * .42); pointer-events: none; }
+.face.len-3 { font-size: calc(var(--size) * .34); }
+.face.len-4 { font-size: calc(var(--size) * .27); }
+.tile.add .face, .tile.times .face { font-size: calc(var(--size) * .33); }
+
+/* Playing */
+.live .tile { cursor: grab; touch-action: none; }
+.live .tile:hover { filter: brightness(1.08); }
+.tile:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; z-index: 3; }
+.tile.dragged { z-index: 5; cursor: grabbing; pointer-events: none; }
+.tile.selected { z-index: 3; outline: 3px solid var(--text); outline-offset: 3px; }
+.board.active .tile:not(.target, .dragged, .selected) { opacity: .45; }
+.tile.target { z-index: 1; }
+.tile.target::after {
+  content: ""; position: absolute; inset: calc(var(--gap) * -.55); border-radius: inherit;
+  border: 2px solid var(--text); opacity: .75; animation: mc-pulse .9s ease-in-out infinite alternate;
+}
+.tile.over { transform: scale(1.08); filter: brightness(1.2); }
+
+/* A merge: the moved tile flies in, then the sum pops. */
+.flight {
+  background: oklch(.8 .13 var(--hue)); animation: mc-fly .16s ease-in forwards; z-index: 4; pointer-events: none;
+}
+.tile.fresh { animation: mc-pop .34s cubic-bezier(.3, 1.7, .5, 1) .08s backwards; }
+.tile.shake-a { animation: mc-shake-a .32s; }
+.tile.shake-b { animation: mc-shake-b .32s; }
+
+/* Hint: the first tile leans towards the second, again and again. */
+.tile.hint-from { z-index: 2; animation: mc-lean 1.1s ease-in-out infinite; }
+.live .tile.hint-from, .live .tile.hint-to { outline: 3px solid var(--text); outline-offset: 3px; }
+
+.board.stuck .tile { filter: saturate(.55); outline: 3px solid var(--t-zero); outline-offset: 2px; }
+.board.solved .tile { z-index: 4; animation: mc-win .9s cubic-bezier(.3, 1.6, .5, 1) .1s both; }
+
+@keyframes mc-pulse { from { transform: scale(.97); opacity: .35; } }
+@keyframes mc-fly { from { transform: translate(calc(var(--dx) * var(--size)), calc(var(--dy) * var(--size))); } to { transform: none; opacity: 0; } }
+@keyframes mc-pop { from { transform: scale(.72); } }
+@keyframes mc-shake-a { 20%, 60% { transform: translateX(-6%); } 40%, 80% { transform: translateX(6%); } }
+@keyframes mc-shake-b { 20%, 60% { transform: translateX(-6%); } 40%, 80% { transform: translateX(6%); } }
+@keyframes mc-lean { 0%, 55%, 100% { transform: none; } 30% { transform: translate(calc(var(--dx) * var(--size) * .22), calc(var(--dy) * var(--size) * .22)); } }
+@keyframes mc-win { to { transform: scale(1.22); box-shadow: 0 0 calc(var(--size) * .8) var(--c); } }

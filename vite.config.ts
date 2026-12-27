@@ -23,7 +23,9 @@ export default defineConfig({
       input: {
         hub: here("apps/index.html"),
         "edge-case": here("apps/edge-case/index.html"),
-        "spot-the-bug": here("apps/spot-the-bug/index.html")
+        "spot-the-bug": here("apps/spot-the-bug/index.html"),
+        "merge-conflict": here("apps/merge-conflict/index.html"),
+        kopstuk: here("apps/kopstuk/index.html")
       }
     }
   },

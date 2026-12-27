@@ -1,0 +1,73 @@
+/* A game: the board in the middle, the merges so far beside it. */
+.mc-round { position: relative; margin: -32px calc(50% - 50vw) -64px; min-height: 100svh; overflow: clip; font-family: var(--mono); display: flex; flex-direction: column; }
+.mc-round > * { position: relative; }
+.mc-round > .mc-round-field { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.mc-round > .mc-round-glow {
+  position: absolute; inset: 0; pointer-events: none; background-color: var(--tone); opacity: .2; transition: background-color .5s, opacity .5s;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 0, #000, transparent);
+}
+.mc-round.is-stuck > .mc-round-glow { opacity: .32; }
+
+.mc-hud { z-index: 2; white-space: nowrap; display: flex; align-items: center; gap: 28px; padding: 12px 24px; border-bottom: 1px solid var(--line); font-size: 15px; color: var(--muted); }
+.mc-hud b { color: var(--text); font-size: 18px; font-variant-numeric: tabular-nums; }
+.mc-hud-mode { font-weight: 700; color: var(--tone); }
+.mc-hud-mode small { margin-left: 8px; font-weight: 400; color: var(--muted); }
+.mc-hud-buttons { margin-left: auto; display: flex; gap: 8px; }
+.mc-hud .btn { padding: 7px 12px; font-size: 14px; }
+
+.mc-table { flex: 1; display: grid; grid-template-columns: 1fr auto 1fr; gap: 40px; padding: 28px 24px; align-items: center; }
+/* Two rows of buttons are always reserved, so the board stays put when it gets stuck or solved. */
+.mc-actions { align-content: flex-start; min-height: 108px; }
+/* Squares as big as the screen allows, both ways. */
+.mc-play { --size: min(128px, calc((100vw - 32px) / 4), calc((100svh - 380px) / 4)); grid-column: 2; width: calc(var(--size) * var(--cols)); display: grid; gap: 22px; }
+.mc-status { padding-right: 76px; min-height: 92px; }
+.mc-status h1 { margin: 0; font-size: 38px; line-height: 1.1; letter-spacing: -.03em; color: var(--tone); }
+.mc-status p { margin: 6px 0 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+
+.mc-stage { position: relative; justify-self: center; }
+.mc-bug { position: absolute; right: 10px; bottom: calc(100% - 6px); pointer-events: none; transition: translate .7s cubic-bezier(.5, 0, .9, .4); }
+.mc-bug .bug { width: 56px; height: 56px; }
+.mc-bug .bug-legs { animation: twitch 3.2s ease-in-out infinite; }
+.is-stuck .mc-bug .bug-legs { animation: scuttle .14s linear infinite alternate; }
+.is-solved .mc-bug { translate: 0 -100vh; }
+.is-stuck .mc-stage { animation: mc-thud .4s; }
+
+.mc-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-inline: -20px; }
+.mc-actions .btn { background: var(--panel); }
+.mc-actions .btn.primary { background: var(--tone); flex-basis: 100%; padding: 13px 16px; }
+.mc-actions .btn:not(:disabled):hover { border-color: var(--tone); }
+
+.mc-log { grid-column: 3; align-self: center; width: 210px; }
+.mc-log h2 { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.mc-log ol { list-style: none; margin: 0; padding: 0; max-height: min(460px, 56svh); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.mc-log li { position: relative; display: flex; align-items: center; gap: 12px; height: 32px; font-size: 14px; color: var(--muted); }
+.mc-log li.empty { font-size: 13px; }
+.mc-log li b { margin-left: auto; padding-right: 10px; color: var(--text); }
+.mc-log li i { width: 12px; height: 12px; margin-left: 2px; border-radius: 50%; border: 3px solid var(--tone); background: var(--bg); z-index: 1; }
+.mc-log li:not(:last-child)::before { content: ""; position: absolute; left: 7px; top: 16px; width: 2px; height: 32px; background: color-mix(in srgb, var(--tone) 50%, var(--bg)); }
+.mc-log li:last-child i { background: var(--tone); }
+
+.mc-dialog {
+  width: min(860px, calc(100vw - 24px)); max-height: calc(100svh - 24px); padding: 26px; border-radius: 16px;
+  background: var(--bg); color: var(--text); border: 1px solid var(--line); box-shadow: 0 30px 100px #000a;
+}
+.mc-dialog::backdrop { background: #05070bcc; }
+.mc-dialog h2 { margin: 0 0 16px; font: 800 26px var(--mono); letter-spacing: -.02em; }
+.mc-dialog > .btn { display: block; margin: 18px 0 0 auto; }
+
+@keyframes mc-thud { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+
+@media (max-width: 1000px) {
+  .mc-table { grid-template-columns: 1fr; justify-items: center; align-content: start; gap: 24px; padding: 20px 16px; }
+  .mc-play, .mc-log { grid-column: 1; }
+  .mc-log { width: calc(min(128px, (100vw - 32px) / 4) * 4); max-width: 100%; align-self: start; }
+  .mc-log ol { max-height: none; }
+}
+@media (max-width: 560px) {
+  .mc-hud { gap: 14px; padding: 10px 14px; font-size: 13px; }
+  .mc-hud b { font-size: 16px; }
+  .mc-hud-mode small { display: none; }
+  .mc-hud .btn { padding: 6px 9px; font-size: 12px; }
+  .mc-status h1 { font-size: 30px; }
+  .mc-dialog { padding: 16px; }
+}
