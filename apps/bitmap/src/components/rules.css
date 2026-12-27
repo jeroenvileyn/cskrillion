@@ -1,0 +1,24 @@
+.bm-rules ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.bm-rules li {
+  display: grid; grid-template-columns: 158px 1fr; align-items: center; gap: 20px; padding: 16px 18px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+}
+.strips { display: grid; gap: 8px; justify-items: end; }
+.strip { display: flex; align-items: center; gap: 2px; }
+.strip b { margin-right: 8px; font: 700 14px var(--mono); }
+.strip i { position: relative; width: 20px; height: 20px; border-radius: 4px; background: color-mix(in srgb, var(--text) 9%, transparent); }
+.strip i.filled { background: var(--tone); }
+.strip i.maybe { background: color-mix(in srgb, var(--tone) 28%, transparent); }
+.strip i.crossed::before, .strip i.crossed::after { content: ""; position: absolute; left: 25%; right: 25%; top: calc(50% - 1px); height: 2px; background: var(--muted); rotate: 45deg; }
+.strip i.crossed::after { rotate: -45deg; }
+.bm-rules h3 { margin: 0 0 4px; font: 700 16px/1.3 var(--mono); color: var(--text); }
+.bm-rules p { margin: 0; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: color-mix(in srgb, var(--text) 78%, transparent); }
+.bm-rules > p { margin-top: 14px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+.bm-rules > p b { color: var(--tone); }
+
+@media (max-width: 860px) { .bm-rules ul { grid-template-columns: 1fr; } }
+@media (max-width: 480px) {
+  .bm-rules li { grid-template-columns: 122px 1fr; gap: 14px; padding: 12px; }
+  .strip i { width: 15px; height: 15px; }
+  .strip b { font-size: 12px; margin-right: 5px; }
+}

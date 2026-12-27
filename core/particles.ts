@@ -16,7 +16,8 @@ export interface Field {
 /** The current value of a tier colour, for drawing on the canvas. */
 export const toneColor = (tone: string) => getComputedStyle(document.documentElement).getPropertyValue(`--t-${tone}`).trim();
 
-export function createField(canvas: HTMLCanvasElement): Field {
+/** Pass 0 glyphs for bursts only, where drifting digits would get in the way. */
+export function createField(canvas: HTMLCanvasElement, glyphCount = GLYPH_COUNT): Field {
   const ctx = canvas.getContext("2d")!;
   let width = 0, height = 0, color = "#7d8da1", moved = 0, speed = 0, last = performance.now();
   let shards: Shard[] = [];
@@ -32,7 +33,7 @@ export function createField(canvas: HTMLCanvasElement): Field {
   resize();
   window.addEventListener("resize", resize);
 
-  const glyphs: Glyph[] = Array.from({ length: GLYPH_COUNT }, (_, i) => ({
+  const glyphs: Glyph[] = Array.from({ length: glyphCount }, (_, i) => ({
     x: Math.random(),
     y: Math.random() * height,
     z: 0.3 + Math.random() * 0.9,

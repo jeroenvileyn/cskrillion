@@ -1,6 +1,6 @@
 // The games in the arcade. Light on purpose: the hub imports this without pulling in any game data.
 
-export type GameId = "edge-case" | "spot-the-bug" | "merge-conflict";
+export type GameId = "edge-case" | "spot-the-bug" | "merge-conflict" | "bitmap";
 
 export interface GameMode {
   key: string;
@@ -78,6 +78,23 @@ export const GAMES: Record<GameId, GameInfo> = {
     tone: "var(--t-root)",
     logo: ["merge", "><", "conflict"],
     art: ["8 + 8 → 16", "git merge feature", "×2", "<<<<<<< HEAD", "+3", "CONFLICT (content)"]
+  },
+  bitmap: {
+    id: "bitmap",
+    title: "Bitmap",
+    tagline: "Fill the squares the numbers describe. Get it right and the pixel art lights up.",
+    launchDay: "2026-12-27",
+    modes: [
+      { key: "icon", label: "Icon" },
+      { key: "sprite", label: "Sprite" },
+      { key: "poster", label: "Poster" }
+    ],
+    maxScore: 100,
+    path: "bitmap/",
+    format: "1 picture per size · no time limit",
+    tone: "#ffb547",
+    logo: ["bit", "map", ".png"],
+    art: ["■■■□■", "3 1", "0b11101", "□■□■□", "1 1 1", "■□■■■"]
   }
 };
 

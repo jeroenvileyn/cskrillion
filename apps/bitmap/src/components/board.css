@@ -1,0 +1,60 @@
+/* Clues above and to the left of the squares. Everything scales with --px, one square; parents set it.
+   A clue number takes .62 of a square, so parents can work out what fits from --n, --row-clues and --col-clues. */
+.bitmap {
+  display: grid; grid-template-columns: auto auto; width: max-content; font-family: var(--mono);
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.clues { display: grid; }
+.clues.cols { grid-column: 2; grid-template-columns: repeat(var(--n), var(--px)); }
+.clues.rows { grid-template-rows: repeat(var(--n), var(--px)); }
+.clue { display: flex; justify-content: flex-end; border-radius: calc(var(--px) * .16); transition: background .15s; }
+.clue.row { align-items: center; min-width: calc(var(--px) * (.62 * var(--row-clues) + .3)); padding-right: calc(var(--px) * .15); }
+.clue.col { flex-direction: column; align-items: center; min-height: calc(var(--px) * (.62 * var(--col-clues) + .3)); padding-bottom: calc(var(--px) * .12); }
+.clue b { width: calc(var(--px) * .62); font-size: calc(var(--px) * .5); line-height: calc(var(--px) * .62); font-weight: 700; text-align: center; letter-spacing: -.06em; color: var(--text); transition: color .2s; }
+.clue.col b { height: calc(var(--px) * .62); width: auto; }
+.clue.at { background: color-mix(in srgb, var(--tone) 20%, transparent); }
+.clue.done b { color: color-mix(in srgb, var(--muted) 60%, var(--bg)); }
+.clue.hinted { background: var(--tone); }
+.clue.hinted b { color: #0b0f14; }
+
+.squares-grid {
+  position: relative; display: grid; grid-template: repeat(var(--n), var(--px)) / repeat(var(--n), var(--px));
+  border-radius: calc(var(--px) * .12); background: var(--line); outline: 2px solid color-mix(in srgb, var(--tone) 55%, var(--line));
+}
+.live .squares-grid { touch-action: none; cursor: crosshair; }
+.live .squares-grid:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+
+.px { position: relative; background: var(--panel); box-shadow: inset 0 0 0 .5px var(--line); }
+.px.five-x { border-right: 2px solid color-mix(in srgb, var(--tone) 45%, var(--line)); }
+.px.five-y { border-bottom: 2px solid color-mix(in srgb, var(--tone) 45%, var(--line)); }
+.px.aligned { background: color-mix(in srgb, var(--tone) 9%, var(--panel)); }
+.px.filled::before {
+  content: ""; position: absolute; inset: 6%; border-radius: 14%; background: var(--tone);
+  box-shadow: inset 0 -.12em 0 #0003; animation: bm-ink .14s ease-out;
+}
+.px.crossed::before, .px.crossed::after {
+  content: ""; position: absolute; left: 26%; right: 26%; top: calc(50% - 1px); height: 2px; border-radius: 1px;
+  background: color-mix(in srgb, var(--muted) 75%, var(--bg)); rotate: 45deg;
+}
+.px.crossed::after { rotate: -45deg; }
+.px.marked { box-shadow: inset 0 0 0 2px var(--text); }
+.px.cursor { outline: 3px solid var(--text); outline-offset: -2px; z-index: 1; }
+
+.stroke-count {
+  position: absolute; translate: -50% calc(-100% - 12px); padding: 2px 9px; border-radius: 99px; pointer-events: none; z-index: 3;
+  background: var(--text); color: var(--bg); font-weight: 800; font-size: 15px;
+}
+
+/* Solved: grid lines and crosses go, and the picture's own colours sweep in from the top left. */
+.solved .clues { opacity: 0; transition: opacity .5s; }
+.solved .squares-grid { background: var(--canvas); outline-color: transparent; box-shadow: 0 0 0 calc(var(--px) * .5) var(--canvas), 0 30px 90px -10px color-mix(in srgb, var(--tone) 45%, transparent); }
+.solved .px { background: none; box-shadow: none; border: 0; }
+.solved .px.crossed::before, .solved .px.crossed::after { display: none; }
+.solved .px.filled::before { inset: 0 -1px -1px 0; border-radius: 0; background: var(--colour); box-shadow: none; animation: none; }
+.solved.sweep .px.filled::before { animation: bm-light .5s ease-out calc(var(--wave) / var(--n) * .42s) backwards; }
+
+@keyframes bm-ink { from { transform: scale(.4); } }
+@keyframes bm-light {
+  0% { inset: 6%; border-radius: 14%; background: var(--tone); }
+  45% { background: #fff; transform: scale(1.35); }
+}

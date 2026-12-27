@@ -1,13 +1,9 @@
 // One game of Merge Conflict as plain data: the moves made so far and the help used. No React, no storage.
 import { applyMove, isSolved, playMoves, type Board, type Move } from "./board";
+import { helpScore, helpSquares } from "../help";
 import { lastGood } from "./solver";
 
-export const MAX_SCORE = 100;
-/** Points off for a hint or for going back to the last good commit. Undo and restart are free. */
-export const HELP_COST = 10;
-/** Finishing is always worth something. */
-export const MIN_SCORE = 20;
-const SQUARES = 5;
+export { HELP_COST, MAX_SCORE, MIN_SCORE } from "../help";
 
 export interface Play {
   start: Board;
@@ -35,10 +31,6 @@ export function rollback(play: Play): { play: Play; undone: number; next: Move }
   return { play: { ...play, moves: play.moves.slice(0, good.index), help: play.help + 1 }, undone: play.moves.length - good.index, next };
 }
 
-export const score = (play: Play) => Math.max(MIN_SCORE, MAX_SCORE - play.help * HELP_COST);
+export const score = (play: Play) => helpScore(play.help);
 
-/** Five squares: a yellow one for every time you needed help. */
-export function squares(play: Play): string {
-  const used = Math.min(play.help, SQUARES);
-  return "🟩".repeat(SQUARES - used) + "🟨".repeat(used);
-}
+export const squares = (play: Play) => helpSquares(play.help);

@@ -7,6 +7,7 @@ Short daily games about cybersecurity and software engineering, with one shared 
 | **Edge Case** | Name the rarest answer you can think of for a prompt. The obvious answer barely scores. | 7 × 25 s | 700 |
 | **Spot the Bug** | Read a short snippet and tap the line with the bug, in as few tries as you can. | 5 × 60 s | 500 |
 | **Merge Conflict** | Merge equal numbers until one is left. Gaps never fill up, so you can get stuck. | 1 board, no time limit | 100 |
+| **Bitmap** | A nonogram: fill the squares the numbers describe and uncover a piece of pixel art. | 1 picture, no time limit | 100 |
 
 - **Hub page** at the site root, in the same look as the games: a card per game in a grid that wraps to any number of games (one to four columns by screen width), today's results per mode, a "played today" strip with one pip per game, and a streak that counts any game played. Filters (All / To play / Played today) appear once there are four or more games.
 - **Shareable results** as coloured squares.
@@ -79,6 +80,16 @@ There are three sizes: Hotfix (3 × 3), Feature (12 tiles) and Monorepo (4 × 4,
 
 The boards in `shared/merge-conflict/boards.ts` are generated: `node scripts/merge-conflict-boards.mjs` builds them backwards from the final number, so they can always be solved, and keeps those with the right number of traps. It takes about a minute. New boards change the dailies, so deploy them right after midnight.
 
+## Bitmap
+
+Nonograms. The numbers beside each row and above each column are the lengths of its runs of filled squares, in order, with at least one empty square between runs. Solve it and the board lights up as a colour picture with a title, which goes into the player's gallery.
+
+- **Icon** (5 × 5), **Sprite** (10 × 10) and **Poster** (15 × 15): one of each per day. Days walk through the pool, so a picture doesn't come back until all of that size have been used. Practice never shows a daily of today or the week after, and prefers pictures you haven't solved.
+- Drag to paint a straight run, right-click or switch to Cross to cross out. Keyboard: arrows, space, X, plus U (undo), H (hint) and C (switch tool).
+- **Stuck?** A hint clears mistakes if there are any, or else fills in what the easiest line gives away and says why. It costs 10 of the 100 points, down to 20. Undo is free.
+
+Every picture is hand-drawn in `shared/bitmap/pictures/`, and the tests solve each one line by line: if a picture would ever need a guess, they fail.
+
 ## Run it locally
 
 ```
@@ -86,7 +97,7 @@ npm install
 npm run dev        # hub on http://localhost:5173
 ```
 
-The games are at `/edge-case/`, `/spot-the-bug/` and `/merge-conflict/`.
+The games are at `/edge-case/`, `/spot-the-bug/`, `/merge-conflict/` and `/bitmap/`.
 
 ## Deploy (GitHub Pages)
 
@@ -105,6 +116,7 @@ apps/
   edge-case/           Edge Case: index.html + src/ (React; game/descent.ts drives the drop animation)
   spot-the-bug/        Spot the Bug: index.html + src/ (React)
   merge-conflict/      Merge Conflict: index.html + src/ (React)
+  bitmap/              Bitmap: index.html + src/ (React)
 core/                  browser code shared by every game: profile (history, streaks), the Bug mascot,
                        particles (canvas effects), effects, styles.css (every page)
 shared/                game logic without React (also what the tests import)
@@ -113,7 +125,8 @@ shared/                game logic without React (also what the tests import)
   edge-case/           prompts, matcher, tiers, daily selection, scoring
   spot-the-bug/        snippets (security.ts, logic.ts), daily selection, scoring
   merge-conflict/      rules (board.ts), solver, board generator and pools, scoring
-tests/                 vitest: Edge Case data, matcher and descent, Spot the Bug snippets, Merge Conflict boards
+  bitmap/              rules and line solver (logic.ts), hints and painting (play.ts), the pictures
+tests/                 vitest: Edge Case data, matcher and descent, Spot the Bug snippets, Merge Conflict boards, Bitmap pictures
 ```
 
 ## Adding content
@@ -121,6 +134,8 @@ tests/                 vitest: Edge Case data, matcher and descent, Spot the Bug
 **Edge Case prompts or answers:** add entries to the files in `shared/edge-case/prompts/` (`cyber*.ts` and `software*.ts`; a new file also needs adding to `prompts/index.ts`). Each answer is written as `"Display name|alias|alias"`. The optional `strip` list names filler words to ignore.
 
 **Player suggestions:** answers that weren't on the list show up on the results screen with a "suggest" link. It opens a pre-filled GitHub issue (template in `.github/ISSUE_TEMPLATE/answer-suggestion.yml`, labelled `answer suggestion`) with the prompt id and the answer. Add the good ones to the right tier in the prompt file and close the issue.
+
+**Bitmap pictures:** add a line to `icons.ts`, `sprites.ts` or `posters.ts` in `shared/bitmap/pictures/`. Rows are separated by `/`, `.` is empty and letters are colours from the palette in `shared/bitmap/types.ts`. Run the tests: they catch wrong sizes and pictures that can't be solved by logic (usually fixed by thickening thin diagonal parts). New pictures change the order of the dailies.
 
 **Spot the Bug snippets:** add to `shared/spot-the-bug/snippets/security.ts` or `logic.ts`. `bug` is text that appears on the buggy line and on no other line (a list when several lines count). Security bugs need a `cwe`.
 

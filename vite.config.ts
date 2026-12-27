@@ -24,7 +24,8 @@ export default defineConfig({
         hub: here("apps/index.html"),
         "edge-case": here("apps/edge-case/index.html"),
         "spot-the-bug": here("apps/spot-the-bug/index.html"),
-        "merge-conflict": here("apps/merge-conflict/index.html")
+        "merge-conflict": here("apps/merge-conflict/index.html"),
+        bitmap: here("apps/bitmap/index.html")
       }
     }
   },

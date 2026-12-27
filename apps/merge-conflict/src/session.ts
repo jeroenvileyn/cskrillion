@@ -1,4 +1,5 @@
 // One Merge Conflict run in the browser: which board, how it's going, and saving the daily so it can be resumed.
+import { clock, firstTime } from "@core/session";
 import { todayKey } from "@shared/daily";
 import { modeLabel } from "@shared/games";
 import { playMoves, type Move } from "@shared/merge-conflict/board";
@@ -15,7 +16,10 @@ export interface GameState {
 }
 
 const storeKey = (day: string, mode: Mode) => `mergeconflict:daily:${day}:${mode}`;
-const RULES_SEEN = "mergeconflict:rules-seen";
+
+export { clock, prefersStill } from "@core/session";
+/** Opens the rules by themselves once. */
+export const firstVisit = () => firstTime("mergeconflict:rules-seen");
 
 const isMove = (m: unknown): m is Move =>
   typeof m === "object" && m !== null && Number.isInteger((m as Move).from) && Number.isInteger((m as Move).to);
@@ -54,22 +58,6 @@ export function statusOf(game: GameState): "new" | "started" | "done" {
   return game.elapsed > 0 || game.play.moves.length > 0 ? "started" : "new";
 }
 
-/** True the first time only, to open the rules by themselves once. */
-export function firstVisit(): boolean {
-  try {
-    if (localStorage.getItem(RULES_SEEN)) return false;
-    localStorage.setItem(RULES_SEEN, "1");
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-export function clock(ms: number): string {
-  const s = Math.floor(ms / 1000);
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-}
-
 export function rankFor(points: number): string {
   if (points >= 100) return "Clean merge";
   if (points >= 80) return "Fast-forwarded";
@@ -90,7 +78,3 @@ export function shareText(game: GameState): string {
 }
 
 export const MODE_TONE: Record<Mode, string> = { hotfix: "junior", feature: "senior", monorepo: "root" };
-
-export function prefersStill(): boolean {
-  return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
