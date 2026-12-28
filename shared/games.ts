@@ -1,6 +1,6 @@
 // The games in the arcade. Light on purpose: the hub imports this without pulling in any game data.
 
-export type GameId = "edge-case" | "spot-the-bug" | "merge-conflict" | "bitmap";
+export type GameId = "edge-case" | "spot-the-bug" | "merge-conflict" | "bitmap" | "race-condition";
 
 export interface GameMode {
   key: string;
@@ -95,6 +95,23 @@ export const GAMES: Record<GameId, GameInfo> = {
     tone: "#ffb547",
     logo: ["bit", "map", ".png"],
     art: ["■■■□■", "3 1", "0b11101", "□■□■□", "1 1 1", "■□■■■"]
+  },
+  "race-condition": {
+    id: "race-condition",
+    title: "Race Condition",
+    tagline: "Every thread runs its own fixed program. You only pick whose turn it is, so make them collide just right.",
+    launchDay: "2026-12-28",
+    modes: [
+      { key: "fork", label: "Fork" },
+      { key: "pool", label: "Thread Pool" },
+      { key: "mutex", label: "Mutex" }
+    ],
+    maxScore: 100,
+    path: "race-condition/",
+    format: "1 schedule per size · no time limit",
+    tone: "#35d6f0",
+    logo: ["race", "||", "condition"],
+    art: ["A: → → ↓ ←", "B: ↑ ↑ ← ↓", "yield();", "mutex.lock()", "C: ↓ → → ↑", "works on my machine"]
   }
 };
 

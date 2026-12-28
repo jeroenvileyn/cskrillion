@@ -8,6 +8,7 @@ Short daily games about cybersecurity and software engineering, with one shared 
 | **Spot the Bug** | Read a short snippet and tap the line with the bug, in as few tries as you can. | 5 × 60 s | 500 |
 | **Merge Conflict** | Merge equal numbers until one is left. Gaps never fill up, so you can get stuck. | 1 board, no time limit | 100 |
 | **Bitmap** | A nonogram: fill the squares the numbers describe and uncover a piece of pixel art. | 1 picture, no time limit | 100 |
+| **Race Condition** | Threads with fixed programs share a board. You only pick whose turn it is, so they bump into each other at the right moment. | 1 schedule, no time limit | 100 |
 
 - **Hub page** at the site root, in the same look as the games: a card per game in a grid that wraps to any number of games (one to four columns by screen width), today's results per mode, a "played today" strip with one pip per game, and a streak that counts any game played. Filters (All / To play / Played today) appear once there are four or more games.
 - **Shareable results** as coloured squares.
@@ -92,6 +93,22 @@ The board is one canvas (`apps/bitmap/src/boardPainter.ts`) that only draws when
 
 Every picture is hand-drawn in `shared/bitmap/pictures/`, and the tests solve each one line by line: if a picture would ever need a guess, they fail.
 
+## Race Condition
+
+A puzzle about scheduling. Two or three threads stand on a small board, each with a fixed program of arrows. The player can't change the programs, only decide who takes the next step.
+
+- A step into a wall, the edge, a closed gate or another thread doesn't move anyone, but it's used up. That's the only way to change where a thread ends up.
+- It's solved when every program has finished and every thread is on its own port.
+- In **Mutex**, a gate is open only while some thread stands on the pad.
+
+Modes: **Fork** (2 threads, 6 steps each), **Thread Pool** (3 × 5) and **Mutex** (3 × 6 with a gate), each with 180 dailies before a repeat and 60 practice puzzles, which also come mirrored and turned. Controls: tap a thread or its program, or keys 1–3 (or A–C), U (undo), H (hint).
+
+**Stuck?** Undo, restart and rewinding to any block of the schedule are free. A hint rewinds to the last moment that could still work and says whose turn it is; it costs 10 of the 100 points, down to 20.
+
+After solving, the results compare the number of switches between threads with the fewest possible. A rematch lets the player go for that crown; it doesn't change the score.
+
+The puzzles in `shared/race-condition/puzzles.ts` are generated: `node scripts/race-condition-puzzles.mjs` (about half a minute). It keeps a puzzle only if no thread gets home on its own, at most 6% of all orders work (about 1% for three threads), and the gate really is needed. New puzzles change the dailies, so deploy them right after midnight.
+
 ## Run it locally
 
 ```
@@ -99,7 +116,7 @@ npm install
 npm run dev        # hub on http://localhost:5173
 ```
 
-The games are at `/edge-case/`, `/spot-the-bug/`, `/merge-conflict/` and `/bitmap/`.
+The games are at `/edge-case/`, `/spot-the-bug/`, `/merge-conflict/`, `/bitmap/` and `/race-condition/`.
 
 ## Deploy (GitHub Pages)
 
@@ -119,6 +136,7 @@ apps/
   spot-the-bug/        Spot the Bug: index.html + src/ (React)
   merge-conflict/      Merge Conflict: index.html + src/ (React)
   bitmap/              Bitmap: index.html + src/ (React)
+  race-condition/      Race Condition: index.html + src/ (React)
 core/                  browser code shared by every game: profile (history, streaks), the Bug mascot,
                        particles (canvas effects), effects, styles.css (every page)
 shared/                game logic without React (also what the tests import)
@@ -128,7 +146,8 @@ shared/                game logic without React (also what the tests import)
   spot-the-bug/        snippets (security.ts, logic.ts), daily selection, scoring
   merge-conflict/      rules (board.ts), solver, board generator and pools, scoring
   bitmap/              rules and line solver (logic.ts), hints and painting (play.ts), the pictures
-tests/                 vitest: Edge Case data, matcher and descent, Spot the Bug snippets, Merge Conflict boards, Bitmap pictures
+  race-condition/      rules, solver, puzzle generator and pools, scoring
+tests/                 vitest: Edge Case data, matcher and descent, Spot the Bug snippets, Merge Conflict boards, Bitmap pictures, Race Condition puzzles
 ```
 
 ## Keeping it light

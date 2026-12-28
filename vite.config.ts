@@ -25,7 +25,8 @@ export default defineConfig({
         "edge-case": here("apps/edge-case/index.html"),
         "spot-the-bug": here("apps/spot-the-bug/index.html"),
         "merge-conflict": here("apps/merge-conflict/index.html"),
-        bitmap: here("apps/bitmap/index.html")
+        bitmap: here("apps/bitmap/index.html"),
+        "race-condition": here("apps/race-condition/index.html")
       }
     }
   },

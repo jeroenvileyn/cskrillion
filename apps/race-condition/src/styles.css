@@ -1,0 +1,11 @@
+/* Race Condition: what every screen shares. Base styles come from core/styles.css. */
+:root { --t-race: #35d6f0; --race: var(--t-race); --a: #35d6f0; --b: #ffb547; --c: #ff74b8; --lock: #a98bff; }
+[data-tone="race"] { --tone: var(--race); }
+[data-thread="0"] { --thread: var(--a); }
+[data-thread="1"] { --thread: var(--b); }
+[data-thread="2"] { --thread: var(--c); }
+.rc-accent { color: var(--race); margin: 0 .1em; }
+[data-tone] .btn.primary { background: var(--tone); border-color: var(--tone); color: #0b0f14; }
+[data-tone] .btn:focus-visible { outline-color: var(--tone); }
+.btn.ghost { background: var(--bg); }
+.btn small { font-size: 12px; font-weight: 600; opacity: .7; margin-left: 4px; }

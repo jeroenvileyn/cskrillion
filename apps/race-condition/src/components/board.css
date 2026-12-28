@@ -1,0 +1,39 @@
+/* The board is one still SVG; only the pieces on top of it move, with transforms. */
+.rc-board { position: relative; width: calc(var(--size) * var(--cols)); height: calc(var(--size) * var(--rows)); border-radius: 14px; background: #080b10; box-shadow: 0 0 0 5px #080b10, 0 0 0 6px var(--line), 0 26px 60px -20px #000; }
+.rc-map { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.rc-cell { fill: #141c26; }
+.rc-wall rect { fill: #263445; stroke: #35475d; stroke-width: 3; }
+.rc-wall path { fill: none; stroke: #0f161f; stroke-width: 4; }
+.rc-shape, .rc-shape * { fill: none; }
+.rc-port rect { fill: color-mix(in srgb, var(--thread) 13%, #101720); }
+.rc-port .rc-shape { stroke: var(--thread); stroke-dasharray: 9 7; }
+.rc-port .rc-shape > * { stroke-width: 4; stroke-linejoin: round; transform-origin: 50px 50px; transform: scale(1.2); }
+.rc-port text { fill: var(--thread); font: 800 30px var(--mono); text-anchor: middle; opacity: .85; }
+.rc-pad circle { fill: color-mix(in srgb, var(--lock) 22%, #101720); stroke: var(--lock); stroke-width: 5; }
+.rc-gate rect { fill: color-mix(in srgb, var(--lock) 18%, #101720); stroke: var(--lock); stroke-width: 3; }
+.rc-bars { stroke: var(--lock); stroke-width: 8; stroke-linecap: round; transform-origin: 50px 10px; transition: transform .2s, opacity .2s; }
+.rc-gate.open .rc-bars { transform: scaleY(.08); opacity: .6; }
+.rc-gate.open rect { stroke-dasharray: 8 8; }
+.rc-trail { fill: none; stroke: var(--thread); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; opacity: .38; }
+
+.rc-piece { position: absolute; left: 0; top: 0; width: calc(100% / var(--cols)); height: calc(100% / var(--rows)); padding: 0; border: 0; background: none; transition: transform .17s cubic-bezier(.3, .9, .4, 1); }
+.live .rc-piece:not(:disabled) { cursor: pointer; touch-action: manipulation; }
+.rc-push { display: block; width: 100%; height: 100%; }
+.rc-daemon { display: block; width: 100%; height: 100%; }
+.rc-body { fill: var(--thread); stroke: var(--thread); }
+.rc-body > :not(path) { stroke-width: 0; }
+.rc-pupils { transition: transform .15s; }
+.live .rc-piece:not(:disabled):hover .rc-push { scale: 1.07; }
+.rc-piece.lost .rc-daemon { opacity: .75; }
+/* An arrow for a free step, a bar for one that will bump. */
+.rc-next { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.rc-next path { fill: none; stroke: var(--thread); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+.rc-next.blocked path { stroke: #fff; }
+.rc-piece.hinted .rc-push { animation: rc-hint .7s ease-in-out infinite alternate; }
+.rc-piece.hinted::before { content: ""; position: absolute; inset: 2%; border-radius: 18%; border: 3px solid #fff; }
+.is-solved .rc-piece .rc-push { animation: rc-hop .45s ease-in-out 3; }
+.is-solved .rc-piece[data-thread="1"] .rc-push { animation-delay: .1s; }
+.is-solved .rc-piece[data-thread="2"] .rc-push { animation-delay: .2s; }
+
+@keyframes rc-hint { to { transform: scale(1.12); } }
+@keyframes rc-hop { 40% { transform: translateY(-18%) scale(1, 1.06); } 80% { transform: scale(1.06, .94); } }

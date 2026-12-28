@@ -1,0 +1,56 @@
+/* Home: title and a playing example side by side, then the three modes, then the rules. */
+.rc-home { --gutter: clamp(16px, 6vw, 96px); position: relative; margin: -32px calc(50% - 50vw) -64px; overflow: clip; font-family: var(--mono); }
+.rc-field { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.rc-hero { position: relative; min-height: calc(100svh - 56px); padding: 64px var(--gutter) 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px; }
+.rc-hero > * { position: relative; z-index: 2; }
+.rc-hero > .rc-grid, .rc-hero > .rc-glow { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.rc-grid { background: radial-gradient(var(--line) 1.5px, transparent 1.5px) 0 0 / 28px 28px; mask-image: linear-gradient(#000, transparent 92%); }
+.rc-glow { background-color: var(--tone); opacity: .26; transition: background-color .5s; mask-image: radial-gradient(ellipse 60% 62% at 62% 12%, #000, transparent); }
+.rc-hero > .rc-hang { position: absolute; top: 40px; right: max(var(--gutter), calc(50% - 560px)); cursor: pointer; z-index: 3; }
+.rc-hang .bug-legs { animation: twitch 3.2s ease-in-out infinite; }
+
+.rc-intro { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 48px; width: min(1120px, 100%); }
+.rc-intro h1 { margin: 0; font-size: clamp(46px, 7vw, 98px); line-height: .98; letter-spacing: -.05em; font-weight: 800; }
+/* Written by two threads at once, slightly out of step. */
+.rc-intro h1 em { display: block; font-style: normal; color: var(--tone); text-shadow: .045em .035em 0 color-mix(in srgb, var(--c) 75%, transparent), -.04em -.02em 0 color-mix(in srgb, var(--b) 60%, transparent); transition: color .4s; }
+.rc-lead { max-width: 46ch; margin: 20px 0 0; font: 18px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; color: color-mix(in srgb, var(--text) 78%, transparent); }
+.rc-lead b { color: var(--text); }
+.rc-demo { --size: clamp(64px, 6.2vw, 84px); margin-right: 116px; }
+
+.rc-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; width: min(1120px, 100%); }
+.rc-mode {
+  display: flex; flex-direction: column; padding: 20px; border-radius: 12px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--tone) 24%, var(--bg)), color-mix(in srgb, var(--tone) 6%, var(--bg)) 70%);
+  border: 1px solid color-mix(in srgb, var(--tone) 50%, transparent); transition: transform .25s, box-shadow .25s, border-color .25s;
+}
+.rc-mode:hover, .rc-mode:focus-within { transform: translateY(-5px); border-color: var(--tone); box-shadow: 0 18px 50px -12px color-mix(in srgb, var(--tone) 55%, transparent); }
+.rc-mode-top { display: flex; justify-content: space-between; align-items: flex-start; min-height: 62px; }
+.rc-mode h2 { margin: 0; font-size: 22px; line-height: 1.2; color: var(--tone); }
+.rc-mode-top span { font-size: 14px; color: var(--muted); }
+/* The threads you'll be scheduling today. */
+.rc-crew { display: flex; margin: -6px -6px 0 0; }
+.rc-crew .rc-daemon { width: 36px; height: 36px; margin-left: -4px; }
+.rc-crew i { align-self: center; width: 16px; height: 16px; margin: 0 6px; border-radius: 50%; border: 4px double var(--lock); }
+.rc-mode p { margin: 10px 0 14px; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: color-mix(in srgb, var(--text) 82%, transparent); }
+.rc-mode-state { display: flex; justify-content: space-between; margin: auto 0 14px; font-size: 14px; color: var(--muted); }
+.rc-mode-state b { color: var(--text); }
+.rc-mode-buttons { display: flex; gap: 8px; }
+.rc-mode-buttons .btn { white-space: nowrap; padding: 11px 12px; font-size: 14px; }
+.rc-mode-buttons .btn.primary { flex: 1; }
+
+.rc-stats { display: grid; grid-template-columns: repeat(4, minmax(100px, 1fr)); gap: 10px; width: min(620px, 100%); }
+.rc-next { margin: 0; font-size: 14px; color: var(--muted); }
+
+.rc-how { position: relative; z-index: 2; padding: 56px var(--gutter) 80px; border-top: 1px solid var(--line); background: #070a0e; }
+.rc-how > * { max-width: 1120px; margin-inline: auto; }
+.rc-how > h2 { margin-block: 0 24px; font-size: clamp(26px, 3.4vw, 40px); letter-spacing: -.03em; }
+
+@media (max-width: 860px) {
+  .rc-hero { padding-top: 40px; gap: 28px; }
+  .rc-intro { grid-template-columns: 1fr; gap: 28px; }
+  .rc-demo { margin: 0; justify-self: center; }
+  .rc-modes { grid-template-columns: 1fr; gap: 12px; }
+  .rc-stats { grid-template-columns: repeat(2, 1fr); }
+  .rc-hero > .rc-hang { top: 28px; }
+  .rc-hang .bug { width: 48px; height: 48px; }
+}
