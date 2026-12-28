@@ -9,6 +9,7 @@ Short daily games about cybersecurity and software engineering, with one shared 
 | **Merge Conflict** | Merge equal numbers until one is left. Gaps never fill up, so you can get stuck. | 1 board, no time limit | 100 |
 | **Bitmap** | A nonogram: fill the squares the numbers describe and uncover a piece of pixel art. | 1 picture, no time limit | 100 |
 | **Race Condition** | Threads with fixed programs share a board. You only pick whose turn it is, so they bump into each other at the right moment. | 1 schedule, no time limit | 100 |
+| **Sudo Ku** | A sudoku where every digit from 0 to 7 is a set of `rwx` permissions, and some clues only give away one of them. | 1 grid, no time limit | 100 |
 
 - **Hub page** at the site root, in the same look as the games: a card per game in a grid that wraps to any number of games (one to four columns by screen width), today's results per mode, a "played today" strip with one pip per game, and a streak that counts any game played. Filters (All / To play / Played today) appear once there are four or more games.
 - **Shareable results** as coloured squares.
@@ -109,6 +110,19 @@ After solving, the results compare the number of switches between threads with t
 
 The puzzles in `shared/race-condition/puzzles.ts` are generated: `node scripts/race-condition-puzzles.mjs` (about half a minute). It keeps a puzzle only if no thread gets home on its own, at most 6% of all orders work (about 1% for three threads), and the gate really is needed. New puzzles change the dailies, so deploy them right after midnight.
 
+## Sudo Ku
+
+A sudoku with file permissions for digits: `r` = 4, `w` = 2, `x` = 1, so 5 is `r-x` and 0 is `---`. Rows, columns and boxes (4 wide, 2 high) hold 0 to 7 once each.
+
+- **Half secrets:** a clue can show single switches instead of a digit. `r·-` can be read and can't be executed, so it's 4 or 6. Players can fill in single switches too, which takes the place of pencil marks.
+- **Counting:** every switch is on in exactly half of the digits, so once a row, column or box has four `r`s, the rest has none. The meters show the counts around the cursor, and a meter that has reached half fills in the rest when clicked.
+
+Modes: **Guest** (4 × 4, digits 0–3, only `w` and `x`), **User** (8 × 8) and **Root** (8 × 8, few digits, can't be solved without counting). Pick a cell, or drag or Shift-click for several. Keyboard: arrows, 0–7, R/W/X (on, off, unknown), Backspace, U (undo), H (hint).
+
+**Stuck?** No puzzle needs a guess. A hint clears mistakes if there are any, or else fills in the easiest next step and explains it. It costs 10 of the 100 points, down to 20. Undo and restart are free. Cells that break a rule turn red.
+
+`shared/sudo-ku/puzzles.ts` holds 60 base puzzles per mode for the dailies and 30 for practice, made by `node scripts/sudo-ku-puzzles.mjs` (about 20 seconds). `disguise` in `daily.ts` then shuffles rows, columns and switches with the date as its seed, so a base puzzle that comes back looks new. New puzzles change the dailies, so deploy them right after midnight.
+
 ## Run it locally
 
 ```
@@ -116,7 +130,7 @@ npm install
 npm run dev        # hub on http://localhost:5173
 ```
 
-The games are at `/edge-case/`, `/spot-the-bug/`, `/merge-conflict/`, `/bitmap/` and `/race-condition/`.
+The games are at `/edge-case/`, `/spot-the-bug/`, `/merge-conflict/`, `/bitmap/`, `/race-condition/` and `/sudo-ku/`.
 
 ## Deploy (GitHub Pages)
 
@@ -137,6 +151,7 @@ apps/
   merge-conflict/      Merge Conflict: index.html + src/ (React)
   bitmap/              Bitmap: index.html + src/ (React)
   race-condition/      Race Condition: index.html + src/ (React)
+  sudo-ku/             Sudo Ku: index.html + src/ (React)
 core/                  browser code shared by every game: profile (history, streaks), the Bug mascot,
                        particles (canvas effects), effects, styles.css (every page)
 shared/                game logic without React (also what the tests import)
@@ -147,7 +162,8 @@ shared/                game logic without React (also what the tests import)
   merge-conflict/      rules (board.ts), solver, board generator and pools, scoring
   bitmap/              rules and line solver (logic.ts), hints and painting (play.ts), the pictures
   race-condition/      rules, solver, puzzle generator and pools, scoring
-tests/                 vitest: Edge Case data, matcher and descent, Spot the Bug snippets, Merge Conflict boards, Bitmap pictures, Race Condition puzzles
+  sudo-ku/             grid, step-by-step solver, puzzle generator and pools, playing and hints
+tests/                 vitest: Edge Case data, matcher and descent, Spot the Bug snippets, Merge Conflict boards, Bitmap pictures, Race Condition and Sudo Ku puzzles
 ```
 
 ## Keeping it light

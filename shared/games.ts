@@ -1,6 +1,6 @@
 // The games in the arcade. Light on purpose: the hub imports this without pulling in any game data.
 
-export type GameId = "edge-case" | "spot-the-bug" | "merge-conflict" | "bitmap" | "race-condition";
+export type GameId = "edge-case" | "spot-the-bug" | "merge-conflict" | "bitmap" | "race-condition" | "sudo-ku";
 
 export interface GameMode {
   key: string;
@@ -112,6 +112,23 @@ export const GAMES: Record<GameId, GameInfo> = {
     tone: "#35d6f0",
     logo: ["race", "||", "condition"],
     art: ["A: → → ↓ ←", "B: ↑ ↑ ← ↓", "yield();", "mutex.lock()", "C: ↓ → → ↑", "works on my machine"]
+  },
+  "sudo-ku": {
+    id: "sudo-ku",
+    title: "Sudo Ku",
+    tagline: "Sudoku with file permissions. Every digit is a set of r, w and x, and some clues only give away one of them.",
+    launchDay: "2026-12-28",
+    modes: [
+      { key: "guest", label: "Guest" },
+      { key: "user", label: "User" },
+      { key: "root", label: "Root" }
+    ],
+    maxScore: 100,
+    path: "sudo-ku/",
+    format: "1 grid per size · no time limit",
+    tone: "#c3f53b",
+    logo: ["$ ", "sudo", " ku"],
+    art: ["-rwxr-xr-x", "chmod 755", "r·- → 4 or 6", "Permission denied", "drwx------", "umask 022"]
   }
 };
 

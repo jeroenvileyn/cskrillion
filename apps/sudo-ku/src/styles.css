@@ -1,0 +1,11 @@
+/* Sudo Ku: what every screen shares. Base styles come from core/styles.css. */
+:root { --t-sudo: #c3f53b; --bit-r: #5cb0ff; --bit-w: #ffb547; --bit-x: #ff6b8f; }
+[data-tone="sudo"] { --tone: var(--t-sudo); }
+[data-bit="r"] { --bit: var(--bit-r); }
+[data-bit="w"] { --bit: var(--bit-w); }
+[data-bit="x"] { --bit: var(--bit-x); }
+.sk-accent { color: var(--t-sudo); }
+[data-tone] .btn.primary { background: var(--tone); border-color: var(--tone); color: #0b0f14; }
+[data-tone] .btn:focus-visible { outline-color: var(--tone); }
+.btn.ghost { background: var(--bg); }
+.btn small { font-size: 12px; font-weight: 600; opacity: .7; margin-left: 4px; }

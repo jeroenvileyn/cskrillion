@@ -1,0 +1,57 @@
+/* Home: title and a playing example side by side, then the three modes, then the rules. */
+.sk-home { --gutter: clamp(16px, 6vw, 96px); position: relative; margin: -32px calc(50% - 50vw) -64px; overflow: clip; font-family: var(--mono); }
+.sk-field { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.sk-hero { position: relative; min-height: calc(100svh - 56px); padding: 64px var(--gutter) 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px; }
+.sk-hero > * { position: relative; z-index: 2; }
+.sk-hero > .sk-dots, .sk-hero > .sk-glow { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.sk-dots { background: radial-gradient(var(--line) 1.5px, transparent 1.5px) 0 0 / 28px 28px; mask-image: linear-gradient(#000, transparent 92%); }
+.sk-glow { background-color: var(--tone); opacity: .26; transition: background-color .5s; mask-image: radial-gradient(ellipse 60% 62% at 62% 12%, #000, transparent); }
+.sk-hero > .sk-hang { position: absolute; top: 40px; right: max(var(--gutter), calc(50% - 560px)); cursor: pointer; z-index: 3; }
+.sk-hang .bug-legs { animation: twitch 3.2s ease-in-out infinite; }
+
+.sk-intro { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 48px; width: min(1120px, 100%); }
+.sk-intro h1 { margin: 0; font-size: clamp(46px, 7vw, 98px); line-height: .98; letter-spacing: -.05em; font-weight: 800; }
+.sk-intro h1 em { font-style: normal; color: var(--tone); text-shadow: 0 0 46px color-mix(in srgb, var(--tone) 60%, transparent); transition: color .4s; }
+.sk-lead { max-width: 46ch; margin: 20px 0 0; font: 18px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; color: color-mix(in srgb, var(--text) 78%, transparent); }
+.sk-lead b { color: var(--text); }
+.sk-demo { --size: clamp(60px, 5.6vw, 76px); --tone: var(--t-sudo); margin-right: 116px; width: calc(var(--size) * 4 + 4px); }
+.sk-demo p { min-height: 4.4em; margin: 14px 0 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: color-mix(in srgb, var(--text) 82%, transparent); }
+
+.sk-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; width: min(1120px, 100%); }
+.sk-mode {
+  display: flex; flex-direction: column; padding: 20px; border-radius: 12px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--tone) 24%, var(--bg)), color-mix(in srgb, var(--tone) 6%, var(--bg)) 70%);
+  border: 1px solid color-mix(in srgb, var(--tone) 50%, transparent); transition: transform .25s, box-shadow .25s, border-color .25s;
+}
+.sk-mode:hover, .sk-mode:focus-within { transform: translateY(-5px); border-color: var(--tone); box-shadow: 0 18px 50px -12px color-mix(in srgb, var(--tone) 55%, transparent); }
+.sk-mode-top { display: flex; justify-content: space-between; align-items: flex-start; min-height: 62px; }
+.sk-mode h2 { margin: 0; font-size: 22px; line-height: 1.2; color: var(--tone); }
+.sk-mode-top span { font-size: 14px; color: var(--muted); }
+/* Today's grid in outline: which cells give a digit, and which only part of one. */
+.sk-mini { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 2px; width: 62px; height: 62px; }
+.sk-mini i { border-radius: 2px; background: color-mix(in srgb, var(--tone) 12%, var(--bg)); }
+.sk-mini i.whole { background: var(--tone); }
+.sk-mini i.half { background: linear-gradient(135deg, color-mix(in srgb, var(--tone) 70%, var(--bg)) 50%, color-mix(in srgb, var(--tone) 12%, var(--bg)) 50%); }
+.sk-mode p { margin: 10px 0 14px; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: color-mix(in srgb, var(--text) 82%, transparent); }
+.sk-mode-state { display: flex; justify-content: space-between; margin: auto 0 14px; font-size: 14px; color: var(--muted); }
+.sk-mode-state b { color: var(--text); }
+.sk-mode-buttons { display: flex; gap: 8px; }
+.sk-mode-buttons .btn { white-space: nowrap; padding: 11px 12px; font-size: 14px; }
+.sk-mode-buttons .btn.primary { flex: 1; }
+
+.sk-stats { display: grid; grid-template-columns: repeat(4, minmax(100px, 1fr)); gap: 10px; width: min(620px, 100%); }
+.sk-next { margin: 0; font-size: 14px; color: var(--muted); }
+
+.sk-how { position: relative; z-index: 2; padding: 56px var(--gutter) 80px; border-top: 1px solid var(--line); background: #070a0e; }
+.sk-how > * { max-width: 1120px; margin-inline: auto; }
+.sk-how > h2 { margin-block: 0 24px; font-size: clamp(26px, 3.4vw, 40px); letter-spacing: -.03em; }
+
+@media (max-width: 860px) {
+  .sk-hero { padding-top: 40px; gap: 28px; }
+  .sk-intro { grid-template-columns: 1fr; gap: 28px; }
+  .sk-demo { margin: 0; justify-self: center; }
+  .sk-modes { grid-template-columns: 1fr; gap: 12px; }
+  .sk-stats { grid-template-columns: repeat(2, 1fr); }
+  .sk-hero > .sk-hang { top: 28px; }
+  .sk-hang .bug { width: 48px; height: 48px; }
+}

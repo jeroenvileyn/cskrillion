@@ -26,7 +26,8 @@ export default defineConfig({
         "spot-the-bug": here("apps/spot-the-bug/index.html"),
         "merge-conflict": here("apps/merge-conflict/index.html"),
         bitmap: here("apps/bitmap/index.html"),
-        "race-condition": here("apps/race-condition/index.html")
+        "race-condition": here("apps/race-condition/index.html"),
+        "sudo-ku": here("apps/sudo-ku/index.html")
       }
     }
   },
