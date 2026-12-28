@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Confetti, CountUp } from "@core/components/Effects";
 import { createField, type Field } from "@core/particles";
 import { recordDaily } from "@core/profile";
@@ -8,6 +8,7 @@ import { HELP_COST, helpScore, helpSquares, MAX_SCORE } from "@shared/help";
 import { MODE_KEYS, puzzleNumber, type Mode } from "@shared/bitmap/daily";
 import { clueOf, CROSSED, FILLED, type Cell, type Line } from "@shared/bitmap/logic";
 import { blank, hint, type Hint } from "@shared/bitmap/play";
+import { mainColour } from "@shared/bitmap/render";
 import { PALETTE } from "@shared/bitmap/types";
 import { addToGallery, gallery, isDone, loadDaily, shareText, statusOf, type GameState } from "../session";
 import { Board, type Tool } from "./Board";
@@ -166,7 +167,11 @@ export function Round({ game, onUpdate, onStart, onHome }: Props) {
   const collected = revealed ? gallery().size : 0;
 
   return (
-    <section className="bm-round" data-tone={mode} data-size={puzzle.size}>
+    <section
+      className={solved ? "bm-round is-solved" : "bm-round"}
+      data-tone={mode}
+      style={solved ? ({ "--glow": mainColour(picture) } as CSSProperties) : undefined}
+    >
       <canvas ref={canvasRef} className="bm-round-field" aria-hidden="true" />
       <div className="bm-round-glow" aria-hidden="true" />
       {revealed && !wasDone && help === 0 && <Confetti />}
@@ -198,7 +203,7 @@ export function Round({ game, onUpdate, onStart, onHome }: Props) {
             puzzle={puzzle}
             cells={cells}
             picture={solved ? picture : undefined}
-            sweep={solved && !wasDone && !prefersStill()}
+            sweep={!wasDone}
             marked={shownHint?.squares}
             line={shownHint?.kind === "step" ? shownHint.step.line : null}
             tool={tool}
@@ -213,10 +218,10 @@ export function Round({ game, onUpdate, onStart, onHome }: Props) {
             </p>
             <div className="bm-tools" role="group" aria-label="What a tap does">
               <button className={tool === FILLED ? "on" : undefined} aria-pressed={tool === FILLED} onClick={() => setTool(FILLED)}>
-                <i className="px filled" aria-hidden="true" /> Fill
+                <i className="tool-fill" aria-hidden="true" /> Fill
               </button>
               <button className={tool === CROSSED ? "on" : undefined} aria-pressed={tool === CROSSED} onClick={() => setTool(CROSSED)}>
-                <i className="px crossed" aria-hidden="true" /> Cross
+                <i className="tool-cross" aria-hidden="true" /> Cross
               </button>
             </div>
             <div className="bm-actions">

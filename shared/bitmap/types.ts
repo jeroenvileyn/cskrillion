@@ -6,7 +6,11 @@ export interface Picture {
   quip: string;
   /** Square: as many rows as each row has letters. */
   rows: readonly string[];
+  scene: Scene;
 }
+
+/** What's behind a finished picture; colours are in render.ts. */
+export type Scene = "plain" | "night" | "dusk" | "sky" | "sea" | "meadow" | "room";
 
 /** The colours pictures are drawn in. The puzzle itself is one colour; these appear when it's solved. */
 export const PALETTE: Record<string, string> = {
@@ -28,6 +32,6 @@ export const PALETTE: Record<string, string> = {
 };
 
 /** Drawn as one string, rows separated by "/" or line breaks. */
-export function picture(id: string, title: string, quip: string, art: string): Picture {
-  return { id, title, quip, rows: art.trim().split(/\s*[/\n]\s*/) };
+export function picture(id: string, title: string, quip: string, art: string, scene: Scene = "plain"): Picture {
+  return { id, title, quip, rows: art.trim().split(/\s*[/\n]\s*/), scene };
 }

@@ -33,7 +33,7 @@
   position: absolute; top: calc(var(--row) * (var(--depth) + .5) - 21px); left: 0; right: 0; text-align: center;
   animation: sink .9s cubic-bezier(.3, 0, .3, 1) calc(var(--i) * .16s) backwards;
 }
-.log-bug .bug { width: 42px; height: 42px; margin: 0 auto; filter: drop-shadow(0 0 8px var(--tone)); transform: rotate(180deg); animation: none; }
+.log-bug .bug { width: 42px; height: 42px; margin: 0 auto; transform: rotate(180deg); animation: none; }
 .log-label { position: absolute; top: 3px; left: calc(50% + 26px); right: -38px; text-align: left; line-height: 1.25; text-shadow: 0 0 5px var(--bg), 0 0 5px var(--bg), 0 0 5px var(--bg); }
 .log-label b { display: block; font-size: 15px; }
 .log-label span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--text); }

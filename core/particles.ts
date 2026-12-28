@@ -1,6 +1,8 @@
 // Canvas effects shared by the games: code glyphs that drift (and streak when the camera moves fast), and bursts of debris.
 const GLYPHS = [..."01{}<>;/#$*&=!"];
 const GLYPH_COUNT = 64;
+/** The glyphs drift so slowly that this looks the same as full speed, at a fraction of the work. */
+const DRIFT_MS = 50;
 
 interface Glyph { x: number; y: number; z: number; char: string }
 interface Shard { x: number; y: number; vx: number; vy: number; size: number; life: number; color: string }
@@ -19,11 +21,11 @@ export const toneColor = (tone: string) => getComputedStyle(document.documentEle
 /** Pass 0 glyphs for bursts only, where drifting digits would get in the way. */
 export function createField(canvas: HTMLCanvasElement, glyphCount = GLYPH_COUNT): Field {
   const ctx = canvas.getContext("2d")!;
-  let width = 0, height = 0, color = "#7d8da1", moved = 0, speed = 0, last = performance.now();
+  let width = 0, height = 0, color = "#7d8da1", moved = 0, speed = 0, last = performance.now(), frame = 0, timer = 0;
   let shards: Shard[] = [];
 
   const resize = () => {
-    const ratio = Math.min(window.devicePixelRatio, 2);
+    const ratio = Math.min(window.devicePixelRatio, 1.25);
     width = canvas.clientWidth;
     height = canvas.clientHeight;
     canvas.width = width * ratio;
@@ -31,7 +33,11 @@ export function createField(canvas: HTMLCanvasElement, glyphCount = GLYPH_COUNT)
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   };
   resize();
-  window.addEventListener("resize", resize);
+  const onResize = () => {
+    resize();
+    wake();
+  };
+  window.addEventListener("resize", onResize);
 
   const glyphs: Glyph[] = Array.from({ length: glyphCount }, (_, i) => ({
     x: Math.random(),
@@ -40,8 +46,16 @@ export function createField(canvas: HTMLCanvasElement, glyphCount = GLYPH_COUNT)
     char: GLYPHS[i % GLYPHS.length]!
   }));
 
-  let frame = requestAnimationFrame(function tick(now) {
-    const dt = Math.min(Math.max(now - last, 0) / 1000, 0.05);
+  /** Draws the next frame as soon as possible, for when something fast is going on. */
+  function wake() {
+    clearTimeout(timer);
+    timer = 0;
+    if (!frame) frame = requestAnimationFrame(tick);
+  }
+
+  function tick(now: number) {
+    frame = 0;
+    const dt = Math.min(Math.max(now - last, 0) / 1000, 0.1);
     last = now;
     speed += (moved - speed) * 0.3;
     ctx.clearRect(0, 0, width, height);
@@ -77,13 +91,20 @@ export function createField(canvas: HTMLCanvasElement, glyphCount = GLYPH_COUNT)
     }
     ctx.globalAlpha = 1;
     moved = 0;
-    frame = requestAnimationFrame(tick);
-  });
+    // Full speed only while something moves fast; otherwise drift lazily, or stop when there's nothing to draw.
+    if (shards.length || Math.abs(speed) > 0.5) wake();
+    else if (glyphCount) timer = window.setTimeout(wake, DRIFT_MS);
+  }
+  wake();
 
   return {
-    shift: dy => { moved += dy; },
+    shift(dy) {
+      moved += dy;
+      wake();
+    },
     setColor: c => { color = c; },
     burst(x, y, c, count) {
+      if (!shards.length) last = performance.now();
       for (let i = 0; i < count; i++) {
         const angle = Math.random() * Math.PI * 2;
         const force = 80 + Math.random() * 420;
@@ -93,10 +114,12 @@ export function createField(canvas: HTMLCanvasElement, glyphCount = GLYPH_COUNT)
           size: 2 + Math.random() * 6, life: 0.5 + Math.random() * 0.7, color: c
         });
       }
+      wake();
     },
     destroy() {
       cancelAnimationFrame(frame);
-      window.removeEventListener("resize", resize);
+      clearTimeout(timer);
+      window.removeEventListener("resize", onResize);
     }
   };
 }

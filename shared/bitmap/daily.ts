@@ -11,6 +11,9 @@ export const MODE_KEYS: readonly Mode[] = ["icon", "sprite", "poster"];
 export const PICTURES: Record<Mode, readonly Picture[]> = { icon: ICONS, sprite: SPRITES, poster: POSTERS };
 export const SIZES: Record<Mode, number> = { icon: 5, sprite: 10, poster: 15 };
 
+export const pictureById = (id: unknown): Picture | undefined =>
+  MODE_KEYS.flatMap(mode => PICTURES[mode]).find(p => p.id === id);
+
 const LAUNCH = GAMES.bitmap.launchDay;
 /** Practice keeps away from the dailies of today and this many days after it. */
 const SPOILER_DAYS = 7;

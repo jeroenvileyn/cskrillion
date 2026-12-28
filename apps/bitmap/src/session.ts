@@ -3,7 +3,7 @@ import { clock } from "@core/session";
 import { todayKey } from "@shared/daily";
 import { modeLabel } from "@shared/games";
 import { helpScore, helpSquares, MAX_SCORE } from "@shared/help";
-import { dailyPicture, practicePicture, puzzleNumber, type Mode } from "@shared/bitmap/daily";
+import { dailyPicture, pictureById, practicePicture, puzzleNumber, type Mode } from "@shared/bitmap/daily";
 import { isSolved, type Cell } from "@shared/bitmap/logic";
 import { blank, puzzleOf, type Puzzle } from "@shared/bitmap/play";
 import type { Picture } from "@shared/bitmap/types";
@@ -49,16 +49,18 @@ function fresh(mode: Mode, daily: boolean, day: string, picture: Picture): GameS
 
 /** Today's daily as it stands, whether or not it has been started. */
 export function loadDaily(mode: Mode, day = todayKey()): GameState {
-  const game = fresh(mode, true, day, dailyPicture(mode, day));
-  const saved = read(storeKey(day, mode)) as { cells?: unknown; help?: unknown; elapsed?: unknown } | null;
-  if (typeof saved?.cells !== "string" || saved.cells.length !== game.cells.length || !/^[012]*$/.test(saved.cells)) return game;
+  const saved = read(storeKey(day, mode)) as { picture?: unknown; cells?: unknown; help?: unknown; elapsed?: unknown } | null;
+  // Adding pictures reshuffles the dailies: a day that was started keeps the picture it was started with.
+  const picture = pictureById(saved?.picture);
+  const game = fresh(mode, true, day, picture ?? dailyPicture(mode, day));
+  if (!picture || typeof saved?.cells !== "string" || saved.cells.length !== game.cells.length || !/^[012]*$/.test(saved.cells)) return game;
   return { ...game, cells: [...saved.cells].map(c => Number(c) as Cell), help: Math.floor(count(saved.help)), elapsed: count(saved.elapsed) };
 }
 
 export const newPractice = (mode: Mode): GameState => fresh(mode, false, todayKey(), practicePicture(mode, gallery()));
 
 export function saveGame(game: GameState): void {
-  if (game.daily) write(storeKey(game.day, game.mode), { cells: game.cells.join(""), help: game.help, elapsed: game.elapsed });
+  if (game.daily) write(storeKey(game.day, game.mode), { picture: game.picture.id, cells: game.cells.join(""), help: game.help, elapsed: game.elapsed });
 }
 
 export const isDone = (game: GameState) => isSolved(game.cells, game.puzzle.clues, game.puzzle.size);

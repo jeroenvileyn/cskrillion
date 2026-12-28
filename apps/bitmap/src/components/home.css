@@ -11,8 +11,8 @@
 .bm-glow { background-color: var(--tone); opacity: .2; transition: background-color .5s; mask-image: radial-gradient(ellipse 55% 60% at 70% 15%, #000, transparent); }
 
 .bm-intro { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 48px; width: min(1120px, 100%); }
-.bm-intro h1 { margin: 0; font-size: clamp(60px, 10.5vw, 148px); line-height: .95; letter-spacing: -.06em; font-weight: 800; }
-.bm-intro h1 em { font-style: normal; color: var(--tone); transition: color .4s; }
+.bm-intro h1 { display: flex; flex-wrap: wrap; gap: .1em; margin: 0; font-size: clamp(74px, 11.5vw, 156px); }
+.bm-intro h1 em { color: var(--tone); transition: color .4s; }
 .bm-lead { max-width: 44ch; margin: 20px 0 0; font: 18px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; color: color-mix(in srgb, var(--text) 78%, transparent); }
 .bm-lead b { color: var(--text); }
 .bm-demo { --px: clamp(28px, 3.1vw, 40px); margin-right: 24px; }
@@ -26,10 +26,9 @@
 .bm-mode:hover, .bm-mode:focus-within { transform: translateY(-5px); border-color: var(--tone); box-shadow: 0 18px 50px -12px color-mix(in srgb, var(--tone) 50%, transparent); }
 .bm-mode-top { display: flex; justify-content: space-between; align-items: flex-start; }
 .bm-mode h2 { margin: 0; font-size: 22px; line-height: 1.2; color: var(--tone); }
-.bm-mode-top span:not(.pixels) { font-size: 14px; color: var(--muted); }
-.bm-thumb { width: 72px; height: 72px; display: grid; place-items: center; border-radius: 8px; background: var(--canvas); }
-.bm-thumb .pixels { --px: calc(60px / var(--n)); }
-.bm-thumb b { font-size: 28px; color: color-mix(in srgb, var(--text) 35%, transparent); }
+.bm-mode-top span { font-size: 14px; color: var(--muted); }
+.bm-thumb { width: 76px; height: 76px; display: grid; place-items: center; border-radius: 8px; }
+.bm-thumb:has(.pixel-text) { font-size: 40px; color: color-mix(in srgb, var(--tone) 75%, transparent); background: color-mix(in srgb, var(--tone) 12%, var(--bg)); }
 .bm-mode p { margin: 10px 0 14px; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: color-mix(in srgb, var(--text) 82%, transparent); }
 .bm-mode-state { display: flex; justify-content: space-between; margin: auto 0 14px; font-size: 14px; color: var(--muted); }
 .bm-mode-state b { color: var(--text); }
@@ -40,7 +39,8 @@
 .bm-stats { display: grid; grid-template-columns: repeat(4, minmax(100px, 1fr)); gap: 10px; width: min(620px, 100%); }
 .bm-next { margin: 0; font-size: 14px; color: var(--muted); }
 
-.bm-band { position: relative; z-index: 2; padding: 56px var(--gutter); border-top: 1px solid var(--line); background: #070a0e; }
+/* content-visibility: nothing in here is worked out until you scroll near it. */
+.bm-band { content-visibility: auto; contain-intrinsic-size: auto 1200px; position: relative; z-index: 2; padding: 56px var(--gutter); border-top: 1px solid var(--line); background: #070a0e; }
 .bm-band > * { max-width: 1120px; margin-inline: auto; }
 .bm-band > h2 { margin-block: 0 24px; font-size: clamp(26px, 3.4vw, 40px); letter-spacing: -.03em; }
 .bm-band > h2 span { font-size: .6em; color: var(--tone); letter-spacing: 0; }
@@ -48,12 +48,20 @@
 .bm-shelf h3 { margin: 22px 0 10px; font-size: 15px; color: var(--tone); }
 .bm-shelf h3 span { margin-left: 6px; font-weight: 400; color: var(--muted); }
 .bm-shelf ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.bm-shelf li { --box: 60px; width: var(--box); height: var(--box); display: grid; place-items: center; border-radius: 8px; background: var(--canvas); transition: transform .15s; }
-.bm-shelf li .pixels { --px: calc((var(--box) - 12px) / var(--n)); }
-.bm-shelf li:not(.missing):hover { transform: scale(1.6); z-index: 1; }
-.bm-shelf li.missing { background: none; border: 1px dashed var(--line); color: var(--line); font-weight: 700; }
-.bm-shelf[data-tone="icon"] li { --box: 46px; }
-.bm-shelf[data-tone="poster"] li { --box: 84px; }
+.bm-shelf li { --box: 64px; width: var(--box); height: var(--box); border-radius: 8px; }
+.bm-shelf button { width: 100%; height: 100%; padding: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; transition: transform .15s; }
+.bm-shelf button:hover { transform: scale(1.12); }
+.bm-shelf button:focus-visible { outline: 3px solid var(--tone); outline-offset: 2px; }
+.bm-shelf .missing { border: 1px dashed color-mix(in srgb, var(--tone) 28%, var(--line)); }
+.bm-shelf[data-tone="icon"] li { --box: 50px; }
+.bm-shelf[data-tone="poster"] li { --box: 90px; }
+
+.bm-viewer { max-width: none; overflow: hidden; padding: 0; border: 0; border-radius: 18px; background: none; color: var(--text); }
+.bm-viewer::backdrop { background: #05070be0; }
+.bm-viewer > div { width: min(440px, 100vw - 32px); padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); text-align: center; }
+.bm-viewer .pixels { height: auto; aspect-ratio: 1; border-radius: 10px; }
+.bm-viewer h2 { margin: 18px 0 4px; font: 800 26px var(--mono); letter-spacing: -.02em; }
+.bm-viewer p { margin: 0 0 18px; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--muted); }
 
 @media (max-width: 860px) {
   .bm-hero { padding-top: 32px; gap: 28px; }

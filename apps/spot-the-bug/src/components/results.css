@@ -32,7 +32,7 @@
   position: absolute; top: calc(var(--row) * (var(--depth) + .5) - 21px); left: 0; right: 0;
   animation: catch-sink .9s cubic-bezier(.3, 0, .3, 1) calc(var(--i) * .16s) backwards;
 }
-.catch-body .bug { width: 42px; height: 42px; margin: 0 auto; filter: drop-shadow(0 0 8px var(--tone)); transform: rotate(180deg); }
+.catch-body .bug { width: 42px; height: 42px; margin: 0 auto; transform: rotate(180deg); }
 .catch-body .bug-legs { animation: none; }
 /* An escaped bug got off its thread and is running away along the bottom band. */
 .catch-body.escaped .bug { transform: rotate(90deg); opacity: .75; }

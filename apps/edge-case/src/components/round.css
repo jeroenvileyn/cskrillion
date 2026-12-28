@@ -48,7 +48,6 @@
 .ask-stage > .ask-bug { position: absolute; top: var(--anchor); left: 50%; width: 64px; margin-left: -32px; }
 .ask .swing { color: var(--accent); }
 .ask.low .swing { color: var(--t-zero); }
-.ask .bug { filter: drop-shadow(0 0 14px currentColor); }
 .ask .thread { height: 100vh; }
 .ask .bug-legs { animation: twitch 3.2s ease-in-out infinite; }
 .ask.typing .bug-legs { animation: scuttle .3s linear infinite alternate; }

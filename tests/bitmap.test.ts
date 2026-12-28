@@ -1,11 +1,12 @@
 // Bitmap: the nonogram rules, hints, and every picture in the pools.
 import { describe, expect, it } from "vitest";
-import { DEMO } from "../apps/bitmap/src/demoPicture";
+import { DEMOS } from "../apps/bitmap/src/demoPictures";
 import { addDays } from "../shared/daily";
 import { GAMES } from "../shared/games";
 import { dailyPicture, MODE_KEYS, PICTURES, practicePicture, SIZES } from "../shared/bitmap/daily";
-import { cluesFor, CROSSED, FILLED, isSolved, runs, solve, study, UNKNOWN, type Cell } from "../shared/bitmap/logic";
+import { CROSSED, FILLED, isSolved, runs, solve, study, UNKNOWN, type Cell } from "../shared/bitmap/logic";
 import { blank, hint, paint, puzzleOf, strokeSquares } from "../shared/bitmap/play";
+import { artSize, mainColour, renderArt } from "../shared/bitmap/render";
 import { PALETTE, picture } from "../shared/bitmap/types";
 
 const cells = (text: string) => [...text.replaceAll("/", "")].map(c => (c === "#" ? FILLED : c === "x" ? CROSSED : UNKNOWN) as Cell);
@@ -99,10 +100,35 @@ describe("pictures", () => {
     expect(solve(clues, size)).toEqual(solution.map(on => (on ? FILLED : CROSSED)));
   });
 
-  it("includes a solvable example on the home page", () => {
-    const { solution, clues, size } = puzzleOf(DEMO);
-    expect(solve(cluesFor(solution, size), size)).not.toContain(UNKNOWN);
-    expect(clues.rows).toHaveLength(size);
+  it("includes solvable examples on the home page", () => {
+    for (const demo of DEMOS) {
+      const { solution, clues, size } = puzzleOf(demo);
+      expect(solve(clues, size), demo.id).toEqual(solution.map(on => (on ? FILLED : CROSSED)));
+    }
+  });
+});
+
+describe("finished art", () => {
+  const p = picture("t", "", "", "...../.rrr./.r.r./.rrr./.....", "night");
+  const art = renderArt(p);
+  const at = (x: number, y: number) => [...art.slice((y * 7 + x) * 4, (y * 7 + x) * 4 + 3)];
+  const light = (x: number, y: number) => at(x, y).reduce((a, b) => a + b);
+
+  it("has a pixel of scenery all around and is fully opaque", () => {
+    expect(artSize(p)).toBe(7);
+    expect(art).toHaveLength(7 * 7 * 4);
+    for (let i = 3; i < art.length; i += 4) expect(art[i]).toBe(255);
+  });
+
+  it("is lit from above and has darker holes than its surroundings", () => {
+    expect(light(2, 2)).toBeGreaterThan(light(2, 3));
+    expect(light(2, 3)).toBeGreaterThan(light(2, 4));
+    expect(light(3, 3)).toBeLessThan(light(0, 3));
+  });
+
+  it("glows in a colour of its own", () => {
+    expect(mainColour(picture("t", "", "", "wwwww/wwwww/wwwww/wwwww/.rrr."))).toBe(PALETTE.r);
+    expect(mainColour(picture("t", "", "", "wwwww"))).toBe(PALETTE.w);
   });
 });
 

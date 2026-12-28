@@ -26,15 +26,15 @@
 .hero > .hero-grid, .hero > .hero-glow { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .hero-grid {
   background: radial-gradient(var(--line) 1.5px, transparent 1.5px) 0 0 / 28px 28px;
-  mask-image: linear-gradient(#000, transparent 92%); animation: drift 6s linear infinite;
+  mask-image: linear-gradient(#000, transparent 92%);
 }
 .hero-glow { background-color: var(--tone); opacity: .3; transition: background-color .5s; mask-image: radial-gradient(ellipse 60% 62% at 50% 8%, #000, transparent); }
 .hero h1 { margin: 0; font-size: clamp(46px, 8.2vw, 118px); line-height: 1; letter-spacing: -.05em; font-weight: 800; text-wrap: balance; }
 .hero h1 em { position: relative; display: inline-block; font-style: normal; color: var(--tone); text-shadow: 0 0 46px var(--tone); transition: color .4s; }
 /* Two offset copies of the words that tear apart now and then. */
 .hero h1 em::before, .hero h1 em::after { content: attr(data-text) / ""; position: absolute; inset: 0; opacity: 0; text-shadow: none; }
-.hero h1 em::before { color: var(--t-zero); animation: tear 5.5s steps(1) infinite; }
-.hero h1 em::after { color: var(--t-senior); animation: tear 5.5s steps(1) infinite reverse; }
+.hero h1 em::before { color: var(--t-zero); clip-path: inset(12% 0 58% 0); animation: tear 5.5s steps(1) infinite; }
+.hero h1 em::after { color: var(--t-senior); clip-path: inset(55% 0 14% 0); animation: tear 5.5s steps(1) infinite reverse; }
 .hero-lead { text-wrap: balance; max-width: 64ch; margin: 18px 0 0; font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; color: color-mix(in srgb, var(--text) 78%, transparent); }
 .hero-lead b { color: var(--text); }
 
@@ -66,6 +66,8 @@
 .mode-card > :not(.art) { position: relative; }
 .mode-card .art { transition: opacity .3s; opacity: .16; }
 .mode-card:hover .art { opacity: .38; }
+/* Dozens of small animations behind three cards add up: a card's art only moves while you're on it. */
+.mode-card:not(:hover, :focus-within) .art * { animation: none; }
 .mode-card h2 { margin: 0; font-size: 21px; line-height: 1.2; color: var(--tone); }
 .mode-card p { margin: 8px 0 16px; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: color-mix(in srgb, var(--text) 80%, transparent); }
 .pips { display: flex; align-items: center; gap: 5px; height: 20px; margin: auto 0 14px; }
@@ -106,7 +108,6 @@
 .launching > section { animation: plunge .62s cubic-bezier(.6, 0, 1, .6) forwards; }
 .launching .rider-lean { animation: drop .62s cubic-bezier(.5, 0, 1, .6) forwards; }
 
-@keyframes drift { to { background-position: 0 -28px; } }
 @keyframes nudge { to { transform: translateY(6px); } }
 @keyframes pop { from { transform: scale(1.7) translateX(-30%); opacity: 0; } }
 @keyframes yank { 0% { transform: none; } 18% { transform: translateY(14px); } 45%, 55% { transform: translateY(-70vh); } 85% { transform: translateY(12px); } }
@@ -114,9 +115,9 @@
 @keyframes drop { to { transform: translateY(110vh); } }
 @keyframes tear {
   0%, 100% { opacity: 0; }
-  88% { opacity: .85; transform: translate(-7px, 2px); clip-path: inset(12% 0 58% 0); }
-  91% { opacity: .85; transform: translate(8px, -2px); clip-path: inset(55% 0 14% 0); }
-  94% { opacity: .85; transform: translate(-4px, 0); clip-path: inset(34% 0 40% 0); }
+  88% { opacity: .85; transform: translate(-7px, 2px); }
+  91% { opacity: .85; transform: translate(8px, -2px); }
+  94% { opacity: .85; transform: translate(-4px, 0); }
   96% { opacity: 0; }
 }
 

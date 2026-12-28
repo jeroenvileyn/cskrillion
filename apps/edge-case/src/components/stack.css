@@ -18,8 +18,8 @@
 .breached .stratum-floor::before { width: calc(50% - 70px); transform: rotate(2.5deg); opacity: .6; }
 .breached .stratum-floor::after { width: calc(50% - 70px); transform: rotate(-2.5deg); opacity: .6; }
 
-/* Backdrops */
-.art { position: absolute; inset: 0; overflow: hidden; color: var(--tone); opacity: .2; }
+/* Backdrops. content-visibility: their animations sleep while they're off screen. */
+.art { content-visibility: auto; position: absolute; inset: 0; overflow: hidden; color: var(--tone); opacity: .2; }
 .art svg { width: 100%; height: 100%; }
 .art-hello { display: flex; flex-direction: column; justify-content: space-evenly; opacity: .1; }
 .ticker { width: max-content; white-space: pre; font: 800 clamp(34px, 5vw, 68px)/1.1 var(--mono); animation: ticker linear infinite; }

@@ -3,9 +3,10 @@
 .bm-round > * { position: relative; }
 .bm-round > .bm-round-field { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .bm-round > .bm-round-glow {
-  position: absolute; inset: 0; pointer-events: none; background-color: var(--tone); opacity: .16;
+  position: absolute; inset: 0; pointer-events: none; background-color: var(--glow, var(--tone)); opacity: .16; transition: background-color .8s, opacity .8s;
   mask-image: radial-gradient(ellipse 70% 60% at 50% 0, #000, transparent);
 }
+.is-solved > .bm-round-glow { opacity: .3; }
 .bm-round > .confetti { position: fixed; }
 
 .bm-hud { z-index: 2; display: flex; align-items: center; gap: 28px; padding: 12px 24px; border-bottom: 1px solid var(--line); font-size: 15px; white-space: nowrap; color: var(--muted); }
@@ -15,12 +16,13 @@
 .bm-hud-buttons { margin-left: auto; display: flex; gap: 8px; }
 .bm-hud .btn { padding: 7px 12px; font-size: 14px; }
 
-.bm-table { flex: 1; display: grid; grid-template-columns: auto 300px; justify-content: center; align-items: center; gap: 56px; padding: 24px; }
+.bm-table { flex: 1; display: grid; grid-template-columns: auto 300px; justify-content: center; align-items: center; gap: 96px; padding: 24px; }
 /* The biggest square that fits both ways: the board is n squares plus its clues. */
 .bm-stage .bitmap {
-  --wide: calc(100vw - 440px);
+  --wide: calc(100vw - 480px);
   --high: calc(100svh - 120px);
-  --px: min(72px, var(--wide) / (var(--n) + .62 * var(--row-clues) + .3), var(--high) / (var(--n) + .62 * var(--col-clues) + .3));
+  /* The finished picture is two squares wider than the board, but doesn't need room for clues. */
+  --px: min(72px, var(--wide) / max(var(--n) + .62 * var(--row-clues) + .3, var(--n) + 2), var(--high) / (var(--n) + .62 * var(--col-clues) + 1.2));
 }
 
 .bm-panel { display: grid; gap: 18px; }
@@ -30,10 +32,12 @@
   display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px; border: 0; border-radius: 8px;
   background: none; color: var(--muted); font: 700 16px var(--mono); cursor: pointer;
 }
-.bm-tools button.on { background: color-mix(in srgb, var(--tone) 22%, var(--bg)); color: var(--text); }
+.bm-tools button.on { background: color-mix(in srgb, var(--tone) 22%, var(--bg)); color: var(--text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 60%, transparent); }
 .bm-tools button:focus-visible { outline: 2px solid var(--tone); outline-offset: 2px; }
-.bm-tools .px { width: 22px; height: 22px; background: none; box-shadow: none; }
-.bm-tools .px.filled::before { animation: none; }
+.tool-fill, .tool-cross { position: relative; width: 22px; height: 22px; border-radius: 4px; }
+.tool-fill { background: linear-gradient(135deg, #fff5, #fff0 50%, #0003), var(--tone); box-shadow: inset 0 2px #fff6, inset 0 -2px #0003; }
+.tool-cross::before, .tool-cross::after { content: ""; position: absolute; left: 15%; right: 15%; top: calc(50% - 1.5px); height: 3px; border-radius: 2px; background: currentColor; rotate: 45deg; }
+.tool-cross::after { rotate: -45deg; }
 .bm-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .bm-actions .btn { flex: 1; background: var(--panel); white-space: nowrap; }
 .bm-actions .btn.primary { background: var(--tone); flex-basis: 100%; }
@@ -41,7 +45,7 @@
 
 .bm-reveal { min-height: 340px; align-content: center; gap: 12px; }
 .bm-reveal > * { margin: 0; }
-.bm-reveal h1 { font-size: 40px; line-height: 1.05; letter-spacing: -.04em; color: var(--tone); text-wrap: balance; }
+.bm-reveal h1 { font-size: 40px; line-height: 1.05; letter-spacing: -.04em; color: var(--glow, var(--tone)); text-wrap: balance; }
 .bm-reveal.shown h1 { animation: bm-title .45s cubic-bezier(.3, 1.6, .5, 1); }
 .bm-quip { font: 18px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
 .bm-score { color: var(--muted); }
@@ -63,6 +67,7 @@
   .bm-table { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 18px; padding: 16px 8px; }
   .bm-stage .bitmap { --wide: calc(100vw - 20px); --high: calc(100svh - 300px); }
   /* With the row clues gone, the finished picture glides to the middle. */
+  .bm-stage .solved { margin-bottom: var(--px); }
   .bm-stage .solved .squares-grid { translate: calc(var(--px) * (.62 * var(--row-clues) + .3) / -2); transition: translate .5s; }
   .bm-panel { width: min(400px, 100% - 16px); gap: 12px; }
   .bm-message { min-height: 3em; font-size: 15px; }

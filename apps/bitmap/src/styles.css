@@ -4,8 +4,6 @@
   --t-icon: #ffd34d;
   --t-sprite: #ffb547;
   --t-poster: #ff8ad1;
-  /* Behind finished pictures: light enough for black pixels to show, dark enough for white ones. */
-  --canvas: #2a3a57;
 }
 [data-tone="icon"] { --tone: var(--t-icon); }
 [data-tone="sprite"] { --tone: var(--t-sprite); }
@@ -17,5 +15,7 @@
 .btn.ghost { background: var(--bg); }
 .btn small { font-size: 12px; font-weight: 600; opacity: .7; margin-left: 4px; }
 
-/* A finished picture; --px is one pixel. */
-.pixels { display: grid; width: calc(var(--px) * var(--n)); height: calc(var(--px) * var(--n)); grid-auto-rows: 1fr; }
+/* A finished picture, blown up from one value per pixel. */
+.pixels { display: block; width: 100%; height: 100%; border-radius: inherit; image-rendering: pixelated; }
+/* Words made of the same squares as the board. */
+.pixel-text { display: block; height: 1em; fill: currentColor; overflow: visible; }

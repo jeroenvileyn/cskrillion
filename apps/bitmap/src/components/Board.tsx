@@ -1,8 +1,9 @@
 // The board with its clues: draws the squares and turns pointer strokes and keys into marks.
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
-import { clueOf, CROSSED, FILLED, lineDone, type Cell, type Line } from "@shared/bitmap/logic";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { allLines, clueOf, CROSSED, FILLED, lineDone, type Cell, type Line } from "@shared/bitmap/logic";
 import { paint, strokeSquares, type Puzzle } from "@shared/bitmap/play";
-import { PALETTE, type Picture } from "@shared/bitmap/types";
+import type { Picture } from "@shared/bitmap/types";
+import { createPainter } from "../boardPainter";
 import "./board.css";
 
 export type Tool = typeof FILLED | typeof CROSSED;
@@ -23,18 +24,22 @@ interface Props {
 }
 
 const STATE = ["empty", "filled", "crossed"] as const;
+const NONE: readonly number[] = [];
 const ARROWS: Record<string, [number, number]> = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
 
-export function Board({ puzzle, cells, picture, sweep, marked, line, tool = FILLED, onChange }: Props) {
+export function Board({ puzzle, cells, picture, sweep = false, marked = NONE, line, tool = FILLED, onChange }: Props) {
   const { size, clues } = puzzle;
   const grid = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const painter = useRef<ReturnType<typeof createPainter> | null>(null);
   const pressed = useRef<number | null>(null);
   const [stroke, setStroke] = useState<{ squares: number[]; tool: Tool } | null>(null);
   const [cursor, setCursor] = useState<number | null>(null);
   const [byKeys, setByKeys] = useState(false);
 
-  const shown = stroke ? paint(cells, stroke.squares, stroke.tool) : cells;
-  const colours = picture ? [...picture.rows.join("")] : null;
+  const shown = useMemo(() => (stroke ? paint(cells, stroke.squares, stroke.tool) : cells), [cells, stroke]);
+  const lines = useMemo(() => allLines(size), [size]);
+  const done = useMemo(() => lines.map(l => lineDone(shown, clues, l, size)), [lines, shown, clues, size]);
   const longest = (list: number[][]) => Math.max(1, ...list.map(c => c.length));
 
   // A stroke that was going on when the board got solved or the page lost the pointer is over.
@@ -72,7 +77,8 @@ export function Board({ puzzle, cells, picture, sweep, marked, line, tool = FILL
     }
     const squares = strokeSquares(from, squareAt(e, true)!, size);
     setCursor(squares.at(-1)!);
-    setStroke(s => s && { ...s, squares });
+    // The pointer moves far more often than it reaches another square.
+    setStroke(s => (s && s.squares.length === squares.length && s.squares.at(-1) === squares.at(-1) ? s : s && { ...s, squares }));
   };
 
   const onPointerUp = (e: PointerEvent) => {
@@ -108,12 +114,22 @@ export function Board({ puzzle, cells, picture, sweep, marked, line, tool = FILL
   const row = cursor === null ? -1 : Math.floor(cursor / size);
   const col = cursor === null ? -1 : cursor % size;
 
-  const clue = (l: Line) => {
+  useLayoutEffect(() => {
+    const p = createPainter(canvas.current!);
+    painter.current = p;
+    return () => p.destroy();
+  }, []);
+
+  useLayoutEffect(() => {
+    painter.current?.update({ size, cells: shown, marked, row, col, cursor: byKeys, done, picture, sweep });
+  }, [size, shown, marked, row, col, byKeys, done, picture, sweep]);
+
+  const clue = (l: Line, i: number) => {
     const numbers = clueOf(clues, l);
     const classes = [
       "clue",
       l.kind,
-      lineDone(shown, clues, l, size) && "done",
+      done[i] && "done",
       (l.kind === "row" ? row : col) === l.index && "at",
       line?.kind === l.kind && line.index === l.index && "hinted"
     ];
@@ -126,7 +142,6 @@ export function Board({ puzzle, cells, picture, sweep, marked, line, tool = FILL
     );
   };
 
-  const indexes = Array.from({ length: size }, (_, i) => i);
   const say = (i: number) =>
     `Row ${Math.floor(i / size) + 1}: ${clueOf(clues, { kind: "row", index: Math.floor(i / size) }).join(" ") || 0}. Column ${(i % size) + 1}: ${
       clueOf(clues, { kind: "col", index: i % size }).join(" ") || 0
@@ -134,18 +149,19 @@ export function Board({ puzzle, cells, picture, sweep, marked, line, tool = FILL
 
   return (
     <div
-      className={`bitmap${onChange ? " live" : ""}${picture ? " solved" : ""}${sweep ? " sweep" : ""}`}
+      className={`bitmap${onChange ? " live" : ""}${picture ? " solved" : ""}`}
       style={{ "--n": size, "--row-clues": longest(clues.rows), "--col-clues": longest(clues.cols) } as CSSProperties}
     >
       <div className="clues cols" aria-hidden="true">
-        {indexes.map(index => clue({ kind: "col", index }))}
+        {lines.slice(size).map((l, i) => clue(l, size + i))}
       </div>
       <div className="clues rows" aria-hidden="true">
-        {indexes.map(index => clue({ kind: "row", index }))}
+        {lines.slice(0, size).map(clue)}
       </div>
       <div
         ref={grid}
         className="squares-grid"
+        {...(picture && { role: "img", "aria-label": picture.title })}
         {...(onChange && {
           tabIndex: 0,
           role: "application",
@@ -159,26 +175,7 @@ export function Board({ puzzle, cells, picture, sweep, marked, line, tool = FILL
           onKeyDown
         })}
       >
-        {shown.map((c, i) => {
-          const x = i % size;
-          const y = Math.floor(i / size);
-          const classes = [
-            "px",
-            STATE[c],
-            (x === col || y === row) && "aligned",
-            byKeys && i === cursor && "cursor",
-            marked?.includes(i) && "marked",
-            x % 5 === 4 && x < size - 1 && "five-x",
-            y % 5 === 4 && y < size - 1 && "five-y"
-          ];
-          return (
-            <i
-              key={i}
-              className={classes.filter(Boolean).join(" ")}
-              style={colours ? ({ "--colour": PALETTE[colours[i]!] ?? "transparent", "--wave": x + y } as CSSProperties) : undefined}
-            />
-          );
-        })}
+        <canvas ref={canvas} aria-hidden="true" />
         {stroke && stroke.squares.length > 1 && (
           <span
             className="stroke-count"

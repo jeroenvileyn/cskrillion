@@ -84,9 +84,11 @@ The boards in `shared/merge-conflict/boards.ts` are generated: `node scripts/mer
 
 Nonograms. The numbers beside each row and above each column are the lengths of its runs of filled squares, in order, with at least one empty square between runs. Solve it and the board lights up as a colour picture with a title, which goes into the player's gallery.
 
-- **Icon** (5 × 5), **Sprite** (10 × 10) and **Poster** (15 × 15): one of each per day. Days walk through the pool, so a picture doesn't come back until all of that size have been used. Practice never shows a daily of today or the week after, and prefers pictures you haven't solved.
+- **Icon** (5 × 5), **Sprite** (10 × 10) and **Poster** (15 × 15): one of each per day. Days walk through the pool, so a picture doesn't come back until all of that size have been used (75 Icons, 74 Sprites and 38 Posters). Practice never shows a daily of today or the week after, and prefers pictures you haven't solved.
 - Drag to paint a straight run, right-click or switch to Cross to cross out. Keyboard: arrows, space, X, plus U (undo), H (hint) and C (switch tool).
 - **Stuck?** A hint clears mistakes if there are any, or else fills in what the easiest line gives away and says why. It costs 10 of the 100 points, down to 20. Undo is free.
+
+The board is one canvas (`apps/bitmap/src/boardPainter.ts`) that only draws when something changes or moves. Finished pictures get their scenery, light, shadow and dark holes from `shared/bitmap/render.ts`, so a drawing is just letters and a scene name.
 
 Every picture is hand-drawn in `shared/bitmap/pictures/`, and the tests solve each one line by line: if a picture would ever need a guess, they fail.
 
@@ -129,13 +131,17 @@ shared/                game logic without React (also what the tests import)
 tests/                 vitest: Edge Case data, matcher and descent, Spot the Bug snippets, Merge Conflict boards, Bitmap pictures
 ```
 
+## Keeping it light
+
+The pages have a lot of decoration, so it has to stay cheap. Animate only `transform` and `opacity`, don't put a CSS `filter` around something that moves, use `content-visibility: auto` for animated art below the fold, and let canvas code stop its loop when nothing moves (`core/particles.ts` does).
+
 ## Adding content
 
 **Edge Case prompts or answers:** add entries to the files in `shared/edge-case/prompts/` (`cyber*.ts` and `software*.ts`; a new file also needs adding to `prompts/index.ts`). Each answer is written as `"Display name|alias|alias"`. The optional `strip` list names filler words to ignore.
 
 **Player suggestions:** answers that weren't on the list show up on the results screen with a "suggest" link. It opens a pre-filled GitHub issue (template in `.github/ISSUE_TEMPLATE/answer-suggestion.yml`, labelled `answer suggestion`) with the prompt id and the answer. Add the good ones to the right tier in the prompt file and close the issue.
 
-**Bitmap pictures:** add a line to `icons.ts`, `sprites.ts` or `posters.ts` in `shared/bitmap/pictures/`. Rows are separated by `/`, `.` is empty and letters are colours from the palette in `shared/bitmap/types.ts`. Run the tests: they catch wrong sizes and pictures that can't be solved by logic (usually fixed by thickening thin diagonal parts). New pictures change the order of the dailies.
+**Bitmap pictures:** add a line to `icons.ts`, `sprites.ts` or `posters.ts` in `shared/bitmap/pictures/`. Rows are separated by `/`, `.` is empty and letters are colours from the palette in `shared/bitmap/types.ts`; the optional last argument is the scene behind it. Run the tests: they catch wrong sizes and pictures that can't be solved by logic (usually fixed by thickening thin diagonal parts). New pictures change the order of the dailies, so deploy them right after midnight; a daily somebody already started keeps its picture.
 
 **Spot the Bug snippets:** add to `shared/spot-the-bug/snippets/security.ts` or `logic.ts`. `bug` is text that appears on the buggy line and on no other line (a list when several lines count). Security bugs need a `cwe`.
 

@@ -6,9 +6,11 @@ import { clock, prefersStill } from "@core/session";
 import { modeLabel } from "@shared/games";
 import { helpScore, helpSquares } from "@shared/help";
 import { MODE_KEYS, PICTURES, SIZES, type Mode } from "@shared/bitmap/daily";
+import type { Picture } from "@shared/bitmap/types";
 import { gallery, loadDaily, statusOf } from "../session";
 import { Demo } from "./Demo";
 import { Pixels } from "./Pixels";
+import { PixelText } from "./PixelText";
 import { Rules } from "./Rules";
 import "./home.css";
 
@@ -30,6 +32,8 @@ export function Home({ onStart }: Props) {
   const total = MODE_KEYS.reduce((n, m) => n + PICTURES[m].length, 0);
   const found = MODE_KEYS.reduce((n, m) => n + PICTURES[m].filter(p => solved.has(p.id)).length, 0);
   const [tone, setTone] = useState<Mode>("sprite");
+  const [viewing, setViewing] = useState<Picture | null>(null);
+  const viewer = useRef<HTMLDialogElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const field = useRef<Field | null>(null);
 
@@ -54,6 +58,11 @@ export function Home({ onStart }: Props) {
     field.current?.setColor(toneColor(tone));
   }, [tone]);
 
+  const view = (picture: Picture) => {
+    setViewing(picture);
+    viewer.current?.showModal();
+  };
+
   return (
     <div className="bm-home" data-tone={tone}>
       <canvas ref={canvasRef} className="bm-field" aria-hidden="true" />
@@ -65,7 +74,11 @@ export function Home({ onStart }: Props) {
         <div className="bm-intro">
           <div>
             <h1>
-              Bit<em>map</em>
+              <span className="sr-only">Bitmap</span>
+              <PixelText text="Bit" />
+              <em>
+                <PixelText text="map" />
+              </em>
             </h1>
             <p className="bm-lead">
               The numbers tell you which squares to fill. <b>Get them all and a piece of pixel art lights up.</b> Pure logic, never a guess.
@@ -113,14 +126,14 @@ export function Home({ onStart }: Props) {
               </h3>
               <ul>
                 {have.map(p => (
-                  <li key={p.id} title={`${p.title}. ${p.quip}`}>
-                    <Pixels picture={p} />
+                  <li key={p.id}>
+                    <button title={p.title} onClick={() => view(p)}>
+                      <Pixels picture={p} />
+                    </button>
                   </li>
                 ))}
                 {Array.from({ length: list.length - have.length }, (_, i) => (
-                  <li key={i} className="missing" aria-hidden="true">
-                    ?
-                  </li>
+                  <li key={i} className="missing" aria-hidden="true" />
                 ))}
               </ul>
             </div>
@@ -132,6 +145,25 @@ export function Home({ onStart }: Props) {
         <h2>How it works</h2>
         <Rules />
       </section>
+
+      <dialog
+        ref={viewer}
+        className="bm-viewer"
+        aria-labelledby="viewer-title"
+        onClick={e => e.target === e.currentTarget && e.currentTarget.close()}
+        onClose={() => setViewing(null)}
+      >
+        {viewing && (
+          <div>
+            <Pixels picture={viewing} />
+            <h2 id="viewer-title">{viewing.title}</h2>
+            <p>{viewing.quip}</p>
+            <button className="btn" onClick={() => viewer.current?.close()}>
+              Close
+            </button>
+          </div>
+        )}
+      </dialog>
     </div>
   );
 }
@@ -150,7 +182,7 @@ function ModeCard({ mode, onStart, onHover, onLeave }: { mode: Mode; onStart: Pr
             {SIZES[mode]} × {SIZES[mode]}
           </span>
         </div>
-        <div className="bm-thumb">{status === "done" ? <Pixels picture={daily.picture} /> : <b aria-hidden="true">?</b>}</div>
+        <div className="bm-thumb">{status === "done" ? <Pixels picture={daily.picture} /> : <PixelText text="?" rows={7} />}</div>
       </div>
       <p>{BLURB[mode]}</p>
       <div className="bm-mode-state">
