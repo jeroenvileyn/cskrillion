@@ -27,7 +27,8 @@ export default defineConfig({
         "merge-conflict": here("apps/merge-conflict/index.html"),
         bitmap: here("apps/bitmap/index.html"),
         "race-condition": here("apps/race-condition/index.html"),
-        "sudo-ku": here("apps/sudo-ku/index.html")
+        "sudo-ku": here("apps/sudo-ku/index.html"),
+        firewall: here("apps/firewall/index.html")
       }
     }
   },

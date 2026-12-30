@@ -1,0 +1,32 @@
+.fw-results { position: relative; font-family: var(--mono); }
+.fw-results::before {
+  content: ""; position: absolute; z-index: -1; inset: -32px calc(50% - 50vw) auto; height: 460px;
+  background: radial-gradient(ellipse 60% 100% at 50% 0, color-mix(in srgb, var(--tone) 26%, transparent), transparent);
+}
+.fw-results-main { display: grid; grid-template-columns: 1fr 380px; align-items: center; gap: 40px; }
+.fw-results-main p { margin: 0; }
+.fw-score { font-size: clamp(84px, 14vw, 140px); font-weight: 800; line-height: 1; letter-spacing: -.05em; text-shadow: 0 0 50px var(--tone); }
+.fw-score small { margin-left: 12px; font-size: 22px; font-weight: 600; letter-spacing: 0; color: var(--muted); text-shadow: none; }
+.fw-results h1 { margin: 8px 0 24px; font-size: 26px; color: var(--tone); }
+.fw-results dl { display: flex; gap: 32px; margin: 0; }
+.fw-results dt { font-size: 13px; color: var(--muted); }
+.fw-results dd { margin: 2px 0 0; font-size: 22px; font-weight: 700; }
+.fw-results figure { margin: 0; }
+.fw-results figcaption { margin-top: 8px; font-size: 13px; color: var(--muted); }
+.fw-results-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 28px; }
+.fw-share { margin: 20px 0 0; padding: 14px; font: 15px/1.6 var(--mono); white-space: pre-wrap; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+
+@media (max-width: 720px) {
+  .fw-results-main { grid-template-columns: 1fr; gap: 28px; }
+}
+.fw-secret { margin: 0 0 24px; padding: 18px 20px; border-radius: 12px; background: color-mix(in srgb, var(--tone) 10%, var(--bg)); border: 1px solid color-mix(in srgb, var(--tone) 50%, transparent); }
+.fw-secret small { display: block; margin-bottom: 4px; font-size: 13px; color: var(--muted); }
+.fw-secret p { margin: 0; font: 600 20px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.fw-tests { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 28px 0 0; padding: 0; }
+.fw-tests li { display: grid; justify-items: center; gap: 6px; padding: 12px 6px; border-radius: 12px; background: var(--panel); border: 2px solid var(--pass); font-size: 13px; text-align: center; }
+.fw-tests li.wrong { border-color: var(--t-zero); }
+.fw-tests .fw-packet { width: 44px; height: 44px; }
+.fw-tests small { color: var(--muted); }
+.fw-insight { font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.fw-results-main .fw-insight { margin-top: 20px; }
+@media (max-width: 480px) { .fw-tests { gap: 5px; } .fw-tests li { padding: 8px 2px; font-size: 11px; } .fw-tests .fw-packet { width: 34px; height: 34px; } .fw-results dl { gap: 22px; } }

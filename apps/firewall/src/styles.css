@@ -1,0 +1,19 @@
+/* Firewall: what every screen shares. Base styles come from core/styles.css. */
+:root { --t-fire: #ff7a45; --fire: var(--t-fire); --pass: #3ddc97; --drop: #ff7a45; }
+[data-tone="fire"] { --tone: var(--fire); }
+[data-color="red"] { --packet: #ff5c74; }
+[data-color="blue"] { --packet: #4ea3ff; }
+[data-color="yellow"] { --packet: #f7cf4d; }
+[data-color="white"] { --packet: #eef4fa; }
+.fw-accent { color: var(--fire); }
+[data-tone] .btn.primary { background: var(--tone); border-color: var(--tone); color: #0b0f14; }
+[data-tone] .btn:focus-visible { outline-color: var(--tone); }
+.btn.ghost { background: var(--bg); }
+.btn small { font-size: 12px; font-weight: 600; opacity: .7; margin-left: 4px; }
+
+.fw-packet { display: block; width: 100%; height: 100%; overflow: visible; }
+.fw-packet path { fill: var(--packet); }
+.fw-packet text { font: 800 19px var(--mono); fill: #0b0f14; text-anchor: middle; }
+.fw-verdict { font-weight: 800; }
+.fw-verdict[data-blocked="false"] { color: var(--pass); }
+.fw-verdict[data-blocked="true"] { color: var(--drop); }

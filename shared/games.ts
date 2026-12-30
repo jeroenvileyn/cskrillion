@@ -1,6 +1,6 @@
 // The games in the arcade. Light on purpose: the hub imports this without pulling in any game data.
 
-export type GameId = "edge-case" | "spot-the-bug" | "merge-conflict" | "bitmap" | "race-condition" | "sudo-ku";
+export type GameId = "edge-case" | "spot-the-bug" | "merge-conflict" | "bitmap" | "race-condition" | "sudo-ku" | "firewall";
 
 export interface GameMode {
   key: string;
@@ -129,6 +129,23 @@ export const GAMES: Record<GameId, GameInfo> = {
     tone: "#c3f53b",
     logo: ["$ ", "sudo", " ku"],
     art: ["-rwxr-xr-x", "chmod 755", "r·- → 4 or 6", "Permission denied", "drwx------", "umask 022"]
+  },
+  firewall: {
+    id: "firewall",
+    title: "Firewall",
+    tagline: "It follows one secret rule. Send packets, see what gets blocked, and work out what it's thinking.",
+    launchDay: "2026-12-30",
+    modes: [
+      { key: "home", label: "Home Router" },
+      { key: "office", label: "Office" },
+      { key: "bank", label: "Bank" }
+    ],
+    maxScore: 100,
+    path: "firewall/",
+    format: "1 rule per size · no time limit",
+    tone: "#ff7a45",
+    logo: ["fire", "[wall]", ""],
+    art: ["DROP tcp :8", "● 3 → allowed", "▲ 7 → blocked", "default deny", "iptables -L", "if red, unless…"]
   }
 };
 

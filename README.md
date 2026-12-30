@@ -10,6 +10,7 @@ Short daily games about cybersecurity and software engineering, with one shared 
 | **Bitmap** | A nonogram: fill the squares the numbers describe and uncover a piece of pixel art. | 1 picture, no time limit | 100 |
 | **Race Condition** | Threads with fixed programs share a board. You only pick whose turn it is, so they bump into each other at the right moment. | 1 schedule, no time limit | 100 |
 | **Sudo Ku** | A sudoku where every digit from 0 to 7 is a set of `rwx` permissions, and some clues only give away one of them. | 1 grid, no time limit | 100 |
+| **Firewall** | It follows one secret rule. Send packets, see what gets blocked, and predict what happens to five new ones. | 1 rule, no time limit | 100 |
 
 - **Hub page** at the site root, in the same look as the games: a card per game in a grid that wraps to any number of games (one to four columns by screen width), today's results per mode, a "played today" strip with one pip per game, and a streak that counts any game played. Filters (All / To play / Played today) appear once there are four or more games.
 - **Shareable results** as coloured squares.
@@ -123,6 +124,25 @@ Modes: **Guest** (4 × 4, digits 0–3, only `w` and `x`), **User** (8 × 8) and
 
 `shared/sudo-ku/puzzles.ts` holds 60 base puzzles per mode for the dailies and 30 for practice, made by `node scripts/sudo-ku-puzzles.mjs` (about 20 seconds). `disguise` in `daily.ts` then shuffles rows, columns and switches with the date as its seed, so a base puzzle that comes back looks new. New puzzles change the dailies, so deploy them right after midnight.
 
+## Firewall
+
+A game about finding a hidden rule by experiment. A packet has a colour (4), a shape (4) and a port (1–8), so there are 128. The firewall blocks some of them, always by the same secret rule.
+
+1. The player gets one allowed and one blocked packet, then sends packets of their own. The map shows everything known so far, and the counter shows how many possible rules still fit.
+2. When they think they know the rule, they predict what happens to five new packets. After that there's no going back to sending.
+
+| Mode | Rule | Possible rules | Free packets |
+|---|---|---|---|
+| **Home Router** | One condition | 43 | 6 |
+| **Office** | Two conditions, "and" or "or" | 464 | 10 |
+| **Bank** | One condition, and another one for a single colour or shape | 1456 | 14 |
+
+The points start at 100. Every packet after the free ones costs 5 and every hint 10, down to 20. Five right predictions pay all of it, four 60%, three 30% and fewer 10%. A player who always sends the most telling packet can prove the rule within the free ones.
+
+All rules are listed by `shared/firewall/rules.ts`; there's no pool to generate. `testPackets` in `puzzle.ts` picks the five to predict so that nearly every wrong rule gets at least one of them wrong, and swaps a packet the player already sent for one that behaves the same. Changing the rules changes the dailies, so deploy that right after midnight; a daily somebody already started keeps its rule.
+
+Keyboard: R/B/Y/W (colour), C/S/T/D (shape), 1–8 (port), Enter (send), H (hint).
+
 ## Run it locally
 
 ```
@@ -130,7 +150,7 @@ npm install
 npm run dev        # hub on http://localhost:5173
 ```
 
-The games are at `/edge-case/`, `/spot-the-bug/`, `/merge-conflict/`, `/bitmap/`, `/race-condition/` and `/sudo-ku/`.
+The games are at `/edge-case/`, `/spot-the-bug/`, `/merge-conflict/`, `/bitmap/`, `/race-condition/`, `/sudo-ku/` and `/firewall/`.
 
 ## Deploy (GitHub Pages)
 
@@ -152,6 +172,7 @@ apps/
   bitmap/              Bitmap: index.html + src/ (React)
   race-condition/      Race Condition: index.html + src/ (React)
   sudo-ku/             Sudo Ku: index.html + src/ (React)
+  firewall/            Firewall: index.html + src/ (React)
 core/                  browser code shared by every game: profile (history, streaks), the Bug mascot,
                        particles (canvas effects), effects, styles.css (every page)
 shared/                game logic without React (also what the tests import)
@@ -163,7 +184,8 @@ shared/                game logic without React (also what the tests import)
   bitmap/              rules and line solver (logic.ts), hints and painting (play.ts), the pictures
   race-condition/      rules, solver, puzzle generator and pools, scoring
   sudo-ku/             grid, step-by-step solver, puzzle generator and pools, playing and hints
-tests/                 vitest: Edge Case data, matcher and descent, Spot the Bug snippets, Merge Conflict boards, Bitmap pictures, Race Condition and Sudo Ku puzzles
+  firewall/            packets, every possible rule, picking the packets to predict, scoring
+tests/                 vitest: Edge Case data, matcher and descent, Spot the Bug snippets, Merge Conflict boards, Bitmap pictures, Race Condition and Sudo Ku puzzles, Firewall rules
 ```
 
 ## Keeping it light

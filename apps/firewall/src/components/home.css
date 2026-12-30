@@ -1,0 +1,60 @@
+/* Home: title and an example that plays itself side by side, then the three modes, then the rules. */
+.fw-home { --gutter: clamp(16px, 6vw, 96px); position: relative; margin: -32px calc(50% - 50vw) -64px; overflow: clip; font-family: var(--mono); }
+.fw-field { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.fw-hero { position: relative; min-height: calc(100svh - 56px); padding: 64px var(--gutter) 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px; }
+.fw-hero > * { position: relative; z-index: 2; }
+.fw-hero > .fw-grid, .fw-hero > .fw-glow { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.fw-grid { background: radial-gradient(var(--line) 1.5px, transparent 1.5px) 0 0 / 28px 28px; mask-image: linear-gradient(#000, transparent 92%); }
+.fw-glow { background-color: var(--tone); opacity: .26; transition: background-color .5s; mask-image: radial-gradient(ellipse 60% 62% at 62% 12%, #000, transparent); }
+.fw-hero > .fw-hang { position: absolute; top: 40px; right: max(var(--gutter), calc(50% - 560px)); cursor: pointer; z-index: 3; }
+.fw-hang .bug-legs { animation: twitch 3.2s ease-in-out infinite; }
+
+.fw-intro { display: grid; grid-template-columns: 1fr 470px; align-items: center; gap: 48px; width: min(1120px, 100%); }
+.fw-intro h1 { margin: 0; font-size: clamp(46px, 7vw, 98px); line-height: .98; letter-spacing: -.05em; font-weight: 800; }
+.fw-intro h1 em { font-style: normal; color: var(--tone); transition: color .4s; }
+.fw-lead { max-width: 46ch; margin: 20px 0 0; font: 18px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; color: color-mix(in srgb, var(--text) 78%, transparent); }
+.fw-lead b { color: var(--text); }
+.fw-demo { width: min(470px, 100%); padding-top: 8px; }
+.fw-demo ul { display: flex; justify-content: center; gap: 10px; margin: 8px 0 0; padding: 0; list-style: none; }
+.fw-demo li { display: grid; justify-items: center; width: 40px; opacity: 0; transform: translateY(-10px); transition: opacity .3s, transform .3s; }
+.fw-demo li.shown { opacity: 1; transform: none; transition-delay: .7s; }
+.fw-demo li .fw-packet { height: 40px; }
+.fw-demo p { margin: 10px 0 0; text-align: center; font-size: 16px; font-weight: 700; color: var(--muted); }
+.fw-demo p.solved { color: var(--tone); animation: fw-solve 1.2s backwards; }
+@keyframes fw-solve { 0%, 70% { opacity: 0; } }
+
+.fw-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; width: min(1120px, 100%); }
+.fw-mode {
+  display: flex; flex-direction: column; padding: 20px; border-radius: 12px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--tone) 24%, var(--bg)), color-mix(in srgb, var(--tone) 6%, var(--bg)) 70%);
+  border: 1px solid color-mix(in srgb, var(--tone) 50%, transparent); transition: transform .25s, box-shadow .25s, border-color .25s;
+}
+.fw-mode:hover, .fw-mode:focus-within { transform: translateY(-5px); border-color: var(--tone); box-shadow: 0 18px 50px -12px color-mix(in srgb, var(--tone) 55%, transparent); }
+.fw-mode-top { display: flex; justify-content: space-between; align-items: flex-start; min-height: 62px; }
+.fw-mode h2 { margin: 0; font-size: 22px; line-height: 1.2; color: var(--tone); }
+.fw-mode-top span { font-size: 14px; color: var(--muted); }
+.fw-crew { display: flex; gap: 6px; }
+.fw-crew .fw-packet { width: 32px; height: 32px; }
+.fw-mode p { margin: 10px 0 14px; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: color-mix(in srgb, var(--text) 82%, transparent); }
+.fw-mode-state { display: flex; justify-content: space-between; margin: auto 0 14px; font-size: 14px; color: var(--muted); }
+.fw-mode-state b { color: var(--text); }
+.fw-mode-buttons { display: flex; gap: 8px; }
+.fw-mode-buttons .btn { white-space: nowrap; padding: 11px 12px; font-size: 14px; }
+.fw-mode-buttons .btn.primary { flex: 1; }
+
+.fw-stats { display: grid; grid-template-columns: repeat(4, minmax(100px, 1fr)); gap: 10px; width: min(620px, 100%); }
+.fw-next { margin: 0; font-size: 14px; color: var(--muted); }
+
+.fw-how { position: relative; z-index: 2; padding: 56px var(--gutter) 80px; border-top: 1px solid var(--line); background: #070a0e; }
+.fw-how > * { max-width: 1120px; margin-inline: auto; }
+.fw-how > h2 { margin-block: 0 24px; font-size: clamp(26px, 3.4vw, 40px); letter-spacing: -.03em; }
+
+@media (max-width: 860px) {
+  .fw-hero { padding-top: 40px; gap: 28px; }
+  .fw-intro { grid-template-columns: 1fr; gap: 28px; }
+  .fw-demo { margin: 0; justify-self: center; }
+  .fw-modes { grid-template-columns: 1fr; gap: 12px; }
+  .fw-stats { grid-template-columns: repeat(2, 1fr); }
+  .fw-hero > .fw-hang { top: 28px; }
+  .fw-hang .bug { width: 48px; height: 48px; }
+}

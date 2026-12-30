@@ -1,0 +1,91 @@
+/* A game: the wall and the packet builder on the left, what you know on the right. */
+.fw-round { position: relative; margin: -32px calc(50% - 50vw) -64px; min-height: 100svh; overflow: clip; font-family: var(--mono); display: flex; flex-direction: column; }
+.fw-round > * { position: relative; }
+.fw-round > .fw-round-field { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+.fw-round > .fw-round-glow { position: absolute; inset: 0; pointer-events: none; background-color: var(--tone); opacity: .18; transition: background-color .4s; mask-image: radial-gradient(ellipse 70% 60% at 50% 0, #000, transparent); }
+
+.fw-hud { z-index: 2; white-space: nowrap; display: flex; align-items: center; gap: 28px; padding: 12px 24px; border-bottom: 1px solid var(--line); font-size: 15px; color: var(--muted); }
+.fw-hud b { color: var(--text); font-size: 18px; font-variant-numeric: tabular-nums; }
+.fw-hud-mode { font-weight: 700; color: var(--tone); }
+.fw-hud-mode small { margin-left: 8px; font-weight: 400; color: var(--muted); }
+.fw-hud-buttons { margin-left: auto; display: flex; gap: 8px; }
+.fw-hud .btn { padding: 7px 12px; font-size: 14px; }
+
+.fw-table { flex: 1; display: grid; grid-template: "lab status" auto "lab notes" 1fr / minmax(0, 480px) minmax(0, 460px); justify-content: center; align-content: center; gap: 20px 56px; padding: 20px 24px; }
+.fw-status { grid-area: status; min-height: 132px; }
+.fw-status h1 { margin: 0; font-size: 32px; line-height: 1.1; letter-spacing: -.03em; color: var(--tone); }
+.fw-status p { margin: 10px 0 0; min-height: 46px; font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.fw-meter { height: 6px; margin-top: 12px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.fw-meter i { display: block; height: 100%; background: var(--tone); transform-origin: 0 50%; transition: transform .6s .35s; }
+.fw-hints { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.fw-hints li { padding: 5px 10px; border-radius: 8px; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; background: color-mix(in srgb, var(--tone) 14%, var(--bg)); border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent); }
+.fw-notes { grid-area: notes; }
+.fw-count { margin: -23px 0 0; text-align: right; font-size: 13px; color: var(--muted); }
+
+.fw-lab, .fw-predict { grid-area: lab; align-self: center; display: grid; gap: 14px; min-width: 0; }
+.fw-build { display: grid; gap: 8px; }
+.fw-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.fw-row.fw-ports { grid-template-columns: repeat(8, 1fr); gap: 6px; }
+.fw-row button { display: grid; place-items: center; min-width: 0; height: 48px; padding: 0; border-radius: 10px; cursor: pointer; touch-action: manipulation; font: 700 15px var(--mono); background: color-mix(in srgb, var(--packet) 10%, var(--panel)); color: var(--packet); border: 2px solid color-mix(in srgb, var(--packet) 30%, var(--line)); transition: transform .1s; }
+.fw-row button:hover { border-color: var(--packet); }
+.fw-row button:active { transform: scale(.96); }
+.fw-row button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.fw-row button[aria-pressed="true"] { background: var(--packet); border-color: var(--packet); color: #0b0f14; }
+.fw-row button span { width: 28px; height: 28px; }
+.fw-row button[aria-pressed="true"] .fw-packet path { fill: #0b0f14; }
+.fw-send { height: 54px; font-size: 17px; }
+.fw-build .btn.fw-send[aria-disabled="true"] { background: var(--panel); border-color: var(--line); color: var(--muted); }
+.fw-actions { display: grid; grid-template-columns: 2fr 3fr; gap: 8px; }
+.fw-actions .btn { padding-inline: 8px; background: var(--panel); }
+.fw-actions .btn:not(:disabled):hover { border-color: var(--tone); }
+.fw-actions .btn.sure { border-color: #fff; color: #fff; }
+
+.fw-predict ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.fw-predict li { display: grid; grid-template-columns: 52px 1fr auto 26px; align-items: center; gap: 14px; padding: 9px 12px; border-radius: 12px; background: var(--panel); border: 2px solid var(--line); }
+.fw-test-packet { width: 52px; height: 52px; }
+.fw-test-name { font: 15px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.fw-choice { display: flex; gap: 6px; }
+.fw-choice button { height: 46px; padding: 0 12px; border-radius: 9px; cursor: pointer; font: 700 14px var(--mono); background: var(--bg); border: 2px solid var(--line); color: var(--muted); --v: var(--pass); }
+.fw-choice button[data-v="1"] { --v: var(--drop); }
+.fw-choice button:not(:disabled):hover { border-color: var(--v); color: var(--v); }
+.fw-choice button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.fw-choice button[aria-pressed="true"] { background: var(--v); border-color: var(--v); color: #0b0f14; }
+.fw-mark { font-size: 26px; text-align: center; }
+.fw-predict li.revealed { animation: fw-reveal .35s backwards; }
+.fw-predict li.right { border-color: var(--pass); }
+.fw-predict li.wrong { border-color: var(--t-zero); }
+.right .fw-mark { color: var(--pass); }
+.wrong .fw-mark { color: var(--t-zero); }
+.revealed .fw-mark { animation: fw-pop .35s backwards; }
+@keyframes fw-reveal { from { border-color: var(--line); } 50% { transform: scale(1.03); } }
+@keyframes fw-pop { from { opacity: 0; transform: scale(2.4); } }
+.fw-lock { height: 54px; font-size: 17px; }
+
+.fw-dialog { width: min(940px, calc(100vw - 24px)); max-width: none; max-height: calc(100svh - 24px); padding: 26px; border-radius: 16px; background: var(--bg); color: var(--text); border: 1px solid var(--line); box-shadow: 0 30px 100px #000a; }
+.fw-dialog::backdrop { background: #05070bcc; }
+.fw-dialog h2 { margin: 0 0 16px; font: 800 26px var(--mono); letter-spacing: -.02em; }
+.fw-dialog > .btn { display: block; margin: 18px 0 0 auto; }
+
+@media (max-width: 820px) {
+  .fw-table { grid-template: "status" auto "lab" auto "notes" auto / minmax(0, 480px); align-content: start; gap: 10px; padding: 12px 14px 20px; }
+  .fw-status { min-height: 0; }
+  .fw-status h1 { font-size: 23px; }
+  .fw-status p { margin-top: 7px; min-height: 40px; font-size: 14px; }
+  .fw-meter { margin-top: 7px; }
+  .fw-lab, .fw-predict { gap: 8px; }
+  .fw-row button { height: 44px; }
+  .fw-notes { margin-top: 8px; }
+}
+@media (max-width: 480px) {
+  .fw-predict li { grid-template-columns: 42px 1fr 20px; gap: 6px 12px; padding: 8px 10px; }
+  .fw-test-packet { width: 42px; height: 42px; }
+  .fw-choice { grid-column: 1 / -1; grid-row: 2; }
+  .fw-choice button { flex: 1; height: 42px; }
+}
+@media (max-width: 560px) {
+  .fw-hud { gap: 14px; padding: 8px 14px; font-size: 13px; }
+  .fw-hud b { font-size: 16px; }
+  .fw-hud-mode small { display: none; }
+  .fw-hud .btn { padding: 6px 9px; font-size: 12px; }
+  .fw-dialog { padding: 16px; }
+}
